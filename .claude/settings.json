@@ -5,7 +5,7 @@
     "blockWritesOutsideWorkingDirectories": true
   },
   "sandbox": {
-    "enabled": true
+    "enabled": false
   },
   "hooks": {
     "PreToolUse": [
