@@ -7,10 +7,9 @@ A Claude suite for developing video games.
 - Claude Code
 - Godot >=4.7
 - Blender >=5.1 (only for 3D work)
-- Python 3 with `pip`
 - `jq` (the hooks need it)
 - Git LFS
-- `uv` (only for 3D work)
+- `uv` (installs `gdtoolkit` and runs the Blender MCP server)
 
 ## Setup
 
@@ -22,7 +21,8 @@ Do the steps for your system. Then install the suite in your game project.
 
    ```bash
    brew install jq git-lfs uv
-   pip install gdtoolkit
+   uv tool install gdtoolkit
+   uv tool update-shell
    ```
 
 2. Install Godot. If the `godot` command is not on your `PATH`, set `GODOT_BIN` to the Godot program:
@@ -43,10 +43,10 @@ Do the steps for your system. Then install the suite in your game project.
 
    ```bash
    sudo apt update
-   sudo apt install -y git git-lfs jq pipx xvfb curl unzip xz-utils
-   pipx install gdtoolkit
-   pipx ensurepath
+   sudo apt install -y git git-lfs jq xvfb curl unzip xz-utils
    curl -LsSf https://astral.sh/uv/install.sh | sh
+   uv tool install gdtoolkit
+   uv tool update-shell
    ```
 
    Open a new shell after this step, so that `PATH` has the new commands.
