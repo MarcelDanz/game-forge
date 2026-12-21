@@ -1,0 +1,97 @@
+# Claude game forge
+
+A Claude suite for developing video games.
+
+## Requirements
+
+- Claude Code
+- Godot >=4.7
+- Blender >=5.1 (only for 3D work)
+- Python 3 with `pip`
+- `jq` (the hooks need it)
+- Git LFS
+- `uv` (only for 3D work)
+
+## Setup
+
+Do the steps for your system. Then install the suite in your game project.
+
+### macOS
+
+1. Install the tools:
+
+   ```bash
+   brew install jq git-lfs uv
+   pip install gdtoolkit
+   ```
+
+2. Install Godot. If the `godot` command is not on your `PATH`, set `GODOT_BIN` to the Godot program:
+
+   ```bash
+   export GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
+   ```
+
+3. For 3D work, install Blender 5.1 or newer. Blender 4.x is too old for the MCP add-on. If Blender is not at `/Applications/Blender.app`, set `BLENDER_PATH`:
+
+   ```bash
+   export BLENDER_PATH=/path/to/Blender.app/Contents/MacOS/Blender
+   ```
+
+### Debian server (remote Claude environment)
+
+1. Install the tools. `xvfb` gives a virtual display, because the tests and the game check need a window:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y git git-lfs jq pipx xvfb curl unzip xz-utils
+   pipx install gdtoolkit
+   pipx ensurepath
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   Open a new shell after this step, so that `PATH` has the new commands.
+
+2. Install Godot 4.7 or newer. Download the Linux x86_64 build from `godotengine.org`, unzip it, and set `GODOT_BIN` to the program. Add the line to `~/.bashrc`:
+
+   ```bash
+   export GODOT_BIN=$HOME/godot/Godot_v4.7-stable_linux.x86_64
+   ```
+
+   `run-tests.sh` uses `xvfb-run` when the shell has no display. A server without a GPU can need the Mesa Vulkan driver (`sudo apt install -y mesa-vulkan-drivers`). Test it with your first test run.
+
+3. For 3D work, install Blender 5.1 or newer. The `apt` package is too old. Download the Linux build from `blender.org`, unpack it, and set `BLENDER_PATH`. Add the line to `~/.bashrc`:
+
+   ```bash
+   export BLENDER_PATH=$HOME/blender/blender
+   ```
+
+   The Blender MCP server has tools that run Blender in the background (`..._for_cli`). They are not tested on a server. The add-on in a Blender window needs a display.
+
+### Install the suite in a game project
+
+1. Clone this repository.
+2. Run the install script with the folder of your game project. The script creates the folder when it does not exist. It copies `.claude/`, `CLAUDE.md`, and `.mcp.json`, adds the ignore lines, starts Git, and sets up Git LFS. It skips files that exist. Use `--force` to overwrite them:
+
+   ```bash
+   bash install.sh ~/games/my-game
+   ```
+
+3. Install the gdUnit4 addon in `addons/gdUnit4/` of the Godot project. The tests use it.
+4. Set up the Blender add-on for 3D work. `.mcp.json` has the MCP server with the name `Blender`. Install the add-on from the Blender Lab project (`projects.blender.org/lab/blender_mcp`) and enable it in Blender. Follow its instructions to start the connection. Keep only one MCP server with the name `Blender`. If you set one up in your user settings, remove it or the project one.
+5. Start Claude Code in the project folder. Claude Code reads `.claude/settings.json` and `.mcp.json` at the start of a session. Restart it after a change to the hooks. Approve the `Blender` server when Claude Code asks.
+
+### Git LFS
+
+The install script runs `git lfs track` for `.blend`, `.glb`, `.png`, `.jpg`, `.wav`, and `.ogg`. Commit `.gitattributes` before you commit a binary file. The patterns are case-sensitive. Free GitHub accounts have 10 GiB of LFS storage and 10 GiB of LFS traffic each month.
+
+## Reference images
+
+The art director and the game designer list the reference images that they need in `lore/art/references.md` and `lore/game-design/references.md`. You find each image, save it at the path in the entry, and tick the box.
+
+## Folders
+
+- `.claude/rules/`: short rules that load in every session.
+- `.claude/conventions/`: longer conventions. An agent or skill reads them on request.
+- `.claude/skills/`, `.claude/agents/`, `.claude/hooks/`: the suite.
+- `lore/`: design documents and requirements documents.
+- `saga/`: task lists for user stories.

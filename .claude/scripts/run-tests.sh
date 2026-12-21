@@ -1,0 +1,27 @@
+#!/bin/bash
+# Run the gdUnit4 tests.
+# Usage: bash .claude/scripts/run-tests.sh [all|integration|e2e|<path of a suite or folder>]
+
+cd "$(dirname "$0")/../.." || exit 1
+
+case "${1:-all}" in
+  all) path=res://test ;;
+  integration) path=res://test/integration ;;
+  e2e) path=res://test/e2e ;;
+  *) path=$1 ;;
+esac
+
+export GODOT_BIN="${GODOT_BIN:-$(command -v godot)}"
+
+[[ -x "$GODOT_BIN" ]] || { echo "Godot is missing. Set GODOT_BIN to the Godot program." >&2; exit 1; }
+[[ -f addons/gdUnit4/runtest.sh ]] || { echo "gdUnit4 is missing. Install it in addons/gdUnit4/." >&2; exit 1; }
+
+# A fresh checkout has no import cache.
+"$GODOT_BIN" --headless --path . --import > /dev/null 2>&1
+
+# A Linux server has no display. Use a virtual one if it exists.
+runner=()
+[[ "$(uname)" == Linux && -z "${DISPLAY:-}" ]] && command -v xvfb-run > /dev/null && runner=(xvfb-run -a)
+
+# -c runs all tests after a failure.
+"${runner[@]}" bash addons/gdUnit4/runtest.sh -a "$path" -c
