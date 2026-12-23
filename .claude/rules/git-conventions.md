@@ -8,7 +8,14 @@
 - Each agent commits the files that it creates or changes. The main session does not commit. The only exception: the script `task.sh` commits a status change in `saga/`.
 - Commit the `.import` and `.uid` files that Godot makes for your files.
 - Never commit a secret, such as a key, a token, or a `.env` file.
-- Work on a feature branch. Never commit on `main`. Name it `<type>/<short-name>`. Example: `feat/player-dash`.
+
+## Branches and worktrees
+
+- Documents and story files (`lore/`, `saga/`) are committed on `main`.
+- Each feature (one story) has its own branch and its own worktree. All other work happens there. Never commit game code on `main`.
+- Name the branch `<type>/<short-name>`. Example: `feat/player-dash`. A second and a third attempt get `-2` and `-3`.
+- The worktree is `.claude/worktrees/<short-name>`. Only `.claude/scripts/story.sh` makes and removes it.
+- After the PR is open, remove the worktree.
 
 ## Commit message format
 
@@ -48,7 +55,7 @@ Triggered-by: S3-T2
 
 ## Pull requests
 
-- Open one PR for one feature. The PR uses the feature branch.
+- Open one PR for one feature. The PR uses the feature branch. Open it without a question when all reviews pass. The user merges it.
 - Open the PR only when the build passes and all tests pass.
 - Before you ask for review: all automated checks pass, no merge conflict exists, and the branch is up to date with the target branch.
 - Title: `<type>(<scope>): <description>`. Use the same rules as for a commit description.

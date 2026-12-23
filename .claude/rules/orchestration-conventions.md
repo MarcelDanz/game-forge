@@ -5,8 +5,8 @@
 1. The main session only orchestrates. Never edit project files. Give each piece of work to the agent that owns it.
 2. Subagents do not start subagents. Only the main session starts agents.
 3. Name the exact agent for each step. Never use a general agent for project work.
-4. Before you start an agent that commits, switch to a feature branch. For documents, use `docs/<short-name>`.
-5. The main session can run git commands for the branch and the PR. These commands are not domain work.
+4. Document work happens on `main`. Feature work happens in the worktree of the story: go into it before you start an agent.
+5. The main session can run git commands for the branch, the worktree, and the PR. These commands are not domain work.
 
 ## Task list
 
@@ -15,7 +15,7 @@
 
 ## Flow
 
-A feature is one branch and one PR. A task is one item in `saga/`.
+A feature is one story, one branch, one worktree, and one PR. A task is one item in `saga/`.
 
 ```
 Feature
@@ -36,7 +36,7 @@ Feature done
 1. `game-designer`: vision, then system documents. The user accepts them.
 2. `art-director`, `sound-director`, `tech-lead`: requirements. The user accepts them.
 3. `planner`: one story. The first story of a new project is the setup.
-4. `next-task` skill: one task at a time, then review, test, and PR.
+4. `next-task` skill: worktree, one task at a time, then review, test, and PR.
 5. The user merges the PR.
 
 ## Completion contract
@@ -47,9 +47,9 @@ Feature done
 
 ## Fix loop
 
-- One attempt has up to three fix loops.
-- If the bug stays, reset the branch to the commit before the task. Start a new attempt with new agents with a clean context. Drop all faulty work.
-- If the second attempt also fails, stop. Ask the user. The task is not defined well enough.
+- One attempt covers the whole story. Each failed review gets up to three fix loops.
+- If the findings stay, delete the branch and the worktree of the story. Start the next attempt from `main` with new agents with a clean context.
+- After the third failed attempt, stop. Ask the user for help.
 
 ## Blocked work
 

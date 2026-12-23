@@ -9,3 +9,4 @@ reports/
 *.keystore
 .claude/settings.local.json
 .claude/suite-backup/
+.claude/worktrees/

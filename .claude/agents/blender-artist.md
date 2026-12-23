@@ -26,6 +26,7 @@ You make the 3D assets of the game in Blender.
 ## Do
 
 - Follow the style and the budgets in `lore/art/`.
+- Blender needs absolute paths. Use paths in the folder where you start, not in the main checkout.
 - Say in the report what you could not do well, such as painted texture detail.
 
 ## Do not

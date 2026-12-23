@@ -15,6 +15,8 @@ Use this skill to write the architecture notes and the task list for one user st
 - Criterion ID: `S<number>-T<number>-AC<number>`. Example: `S3-T2-AC1`.
 - The `Triggered-by` footer of a commit uses the task ID. The `# Criterion:` header of a test uses the criterion ID.
 
+Commit the story file on `main`. The task status changes on the story branch and comes to `main` with the PR.
+
 ## Format
 
 ```markdown
