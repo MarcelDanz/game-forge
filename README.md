@@ -89,13 +89,10 @@ Do the steps for your system. Then install the suite in your game project.
 
 Pull the new suite version, then run the install script again on the project. Change the suite only in this repository.
 
-- The `.claude/` folder becomes a copy of the suite. Changed files are overwritten. Files that the suite does not have are removed, also files that you added.
+- `.claude/`, `CLAUDE.md`, and `.mcp.json` become copies of the suite. Changed files are overwritten. Other files in `.claude/` are removed, also files that you added.
 - The script keeps `.claude/worktrees/`, `.claude/agent-memory*/`, and `.claude/settings.local.json`.
-- A file that Git cannot restore is first saved in `.claude/suite-backup/`.
-- `CLAUDE.md` and `.mcp.json` stay if you changed them. The script prints a `diff` command. `--force` overwrites them.
+- The script saves no copy. Commit the project before you run it. Git cannot restore a change that you did not commit.
 - `--dry-run` shows the changes and writes nothing.
-
-The file `.claude/suite-manifest` records the installed `CLAUDE.md` and `.mcp.json`. Commit it with the project.
 
 ### Git LFS
 
