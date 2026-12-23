@@ -2,9 +2,12 @@
 # Install or update the Claude suite in a game project folder.
 # Usage: bash install.sh <project folder> [--dry-run] [--force]
 #
-# The manifest .claude/suite-manifest records what the script installed.
-# A file that you did not change gets the new version. A file that you changed stays.
-# --force overwrites your changes and saves a copy in .claude/suite-backup/.
+# The .claude folder is a copy of the suite. The script overwrites its files and removes all
+# other files. It keeps worktrees/, agent-memory*/, and settings.local.json. A file that Git
+# cannot restore is first saved in .claude/suite-backup/.
+#
+# CLAUDE.md and .mcp.json can have changes of the project. The manifest .claude/suite-manifest
+# records them. A file that you changed stays. --force overwrites it.
 # --dry-run shows what would change and writes nothing.
 
 set -euo pipefail
@@ -65,12 +68,28 @@ put() { # put <relative path>
   cp "$source_dir/$1" "$target/$1"
 }
 
+# Save a file before a change, if the Git history of the project cannot restore it.
+save() { # save <relative path>
+  git -C "$target" ls-files --error-unmatch -- "$1" > /dev/null 2>&1 &&
+    git -C "$target" diff --quiet HEAD -- "$1" 2> /dev/null && return 0
+  echo "Saved a copy: $backup/$1"
+  [[ -n $dry ]] && return 0
+  mkdir -p "$(dirname "$target/$backup/$1")"
+  cp "$target/$1" "$target/$backup/$1"
+}
+
 while IFS= read -r file; do
   [[ -f $source_dir/$file ]] || continue
   new=$(hash_of "$source_dir/$file")
   old=$(old_hash "$file")
   if has_link "$file"; then
-    echo "Kept (symlink): $file"; record "$old" "$file"
+    echo "Kept (symlink): $file"
+  elif [[ $file == .claude/* ]]; then
+    if [[ ! -e $target/$file ]]; then
+      put "$file"; echo "Added: $file"
+    elif [[ $(hash_of "$target/$file") != "$new" ]]; then
+      save "$file"; put "$file"; echo "Updated: $file"
+    fi
   elif [[ ! -e $target/$file ]]; then
     if [[ -n $old && -z $force ]]; then
       echo "Kept deleted: $file"; record "$old" "$file"
@@ -84,11 +103,7 @@ while IFS= read -r file; do
     elif [[ $current == "$old" ]]; then
       put "$file"; echo "Updated: $file"; record "$new" "$file"
     elif [[ -n $force ]]; then
-      if [[ -z $dry ]]; then
-        mkdir -p "$(dirname "$target/$backup/$file")"
-        cp "$target/$file" "$target/$backup/$file"
-      fi
-      put "$file"; echo "Overwritten (copy in $backup/): $file"; record "$new" "$file"
+      save "$file"; put "$file"; echo "Overwritten: $file"; record "$new" "$file"
     else
       echo "Conflict, kept yours: $file"; record "$old" "$file"
       conflicts="$conflicts$file"$'\n'
@@ -96,18 +111,19 @@ while IFS= read -r file; do
   fi
 done <<< "$files"
 
-# Remove files that the suite no longer has, if you did not change them.
-if [[ -f $manifest ]]; then
-  while read -r old file; do
+# Remove the files in .claude/ that the suite does not have.
+if [[ -d $target/.claude ]]; then
+  while IFS= read -r file; do
+    [[ -n $file ]] || continue
     grep -qxF -- "$file" <<< "$files" && continue
-    [[ $file == .claude/* && $file != *..* && -f $target/$file ]] || continue
-    if ! has_link "$file" && [[ $(hash_of "$target/$file") == "$old" ]]; then
-      [[ -n $dry ]] || rm "$target/$file"
-      echo "Removed: $file"
-    else
-      echo "No longer in the suite, kept yours: $file"
-    fi
-  done < "$manifest"
+    save "$file"
+    echo "Removed: $file"
+    [[ -n $dry ]] && continue
+    rm "$target/$file"
+    (cd "$target" && rmdir -p "$(dirname "$file")" 2> /dev/null) || true
+  done <<< "$(cd "$target" && find .claude \
+    \( -path .claude/worktrees -o -path .claude/suite-backup -o -path '.claude/agent-memory*' -o -path .claude/.cc-writes \) -prune -o \
+    -type f ! -name settings.local.json ! -name suite-manifest ! -name .DS_Store -print)"
 fi
 
 if [[ -n $conflicts ]]; then
@@ -116,8 +132,6 @@ if [[ -n $conflicts ]]; then
   while IFS= read -r file; do
     [[ -z $file ]] || echo "  diff \"$target/$file\" \"$source_dir/$file\""
   done <<< "$conflicts"
-  grep -qx .claude/settings.json <<< "$conflicts" &&
-    echo "Warning: the hooks and permissions of the suite are not active until you merge settings.json."
 fi
 
 if [[ -n $dry ]]; then

@@ -87,17 +87,15 @@ Do the steps for your system. Then install the suite in your game project.
 
 ### Update a project
 
-Pull the new suite version, then run the install script again on the project. Commit the project before you run it.
+Pull the new suite version, then run the install script again on the project. Change the suite only in this repository.
 
-- A file that you did not change gets the new version.
-- A file that you changed stays. The script reports a conflict and prints a `diff` command. Merge it by hand.
-- A file that the suite removed is removed, if you did not change it.
-- A file that you added or deleted stays that way.
-- `--force` overwrites your changes. It saves a copy in `.claude/suite-backup/`.
+- The `.claude/` folder becomes a copy of the suite. Changed files are overwritten. Files that the suite does not have are removed, also files that you added.
+- The script keeps `.claude/worktrees/`, `.claude/agent-memory*/`, and `.claude/settings.local.json`.
+- A file that Git cannot restore is first saved in `.claude/suite-backup/`.
+- `CLAUDE.md` and `.mcp.json` stay if you changed them. The script prints a `diff` command. `--force` overwrites them.
+- `--dry-run` shows the changes and writes nothing.
 
-The file `.claude/suite-manifest` records what the script installed. Commit it with the project.
-
-If the project already had its own `CLAUDE.md`, `.claude/settings.json`, or `.mcp.json`, the script keeps it. Merge the suite content by hand, or the hooks and the rules of the suite do not work.
+The file `.claude/suite-manifest` records the installed `CLAUDE.md` and `.mcp.json`. Commit it with the project.
 
 ### Git LFS
 
