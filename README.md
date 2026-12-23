@@ -70,7 +70,11 @@ Do the steps for your system. Then install the suite in your game project.
 ### Install the suite in a game project
 
 1. Clone this repository.
-2. Run the install script with the folder of your game project. The script creates the folder when it does not exist. It copies `.claude/`, `CLAUDE.md`, and `.mcp.json`, adds the ignore lines, starts Git, and sets up Git LFS. It skips files that exist. Use `--force` to overwrite them:
+2. Run the install script with the folder of your game project. Use `--dry-run` first to see the changes. The script creates the folder when it does not exist. It copies `.claude/`, `CLAUDE.md`, and `.mcp.json`, adds the ignore lines, starts Git, and sets up Git LFS:
+
+   ```bash
+   bash install.sh ~/games/my-game --dry-run
+   ```
 
    ```bash
    bash install.sh ~/games/my-game
@@ -80,9 +84,23 @@ Do the steps for your system. Then install the suite in your game project.
 4. Set up the Blender add-on for 3D work. `.mcp.json` has the MCP server with the name `Blender`. Install the add-on from the Blender Lab project (`projects.blender.org/lab/blender_mcp`) and enable it in Blender. Follow its instructions to start the connection. Keep only one MCP server with the name `Blender`. If you set one up in your user settings, remove it or the project one.
 5. Start Claude Code in the project folder. Claude Code reads `.claude/settings.json` and `.mcp.json` at the start of a session. Restart it after a change to the hooks. Approve the `Blender` server when Claude Code asks.
 
+### Update a project
+
+Pull the new suite version, then run the install script again on the project. Commit the project before you run it.
+
+- A file that you did not change gets the new version.
+- A file that you changed stays. The script reports a conflict and prints a `diff` command. Merge it by hand.
+- A file that the suite removed is removed, if you did not change it.
+- A file that you added or deleted stays that way.
+- `--force` overwrites your changes. It saves a copy in `.claude/suite-backup/`.
+
+The file `.claude/suite-manifest` records what the script installed. Commit it with the project.
+
+If the project already had its own `CLAUDE.md`, `.claude/settings.json`, or `.mcp.json`, the script keeps it. Merge the suite content by hand, or the hooks and the rules of the suite do not work.
+
 ### Git LFS
 
-The install script runs `git lfs track` for `.blend`, `.glb`, `.png`, `.jpg`, `.wav`, and `.ogg`. Commit `.gitattributes` before you commit a binary file. The patterns are case-sensitive. Free GitHub accounts have 10 GiB of LFS storage and 10 GiB of LFS traffic each month.
+The install script runs `git lfs track` for `.blend`, `.glb`, `.png`, `.jpg`, `.webp`, `.wav`, and `.ogg`. Commit `.gitattributes` before you commit a binary file. The patterns are case-sensitive. Free GitHub accounts have 10 GiB of LFS storage and 10 GiB of LFS traffic each month.
 
 ## Reference images
 
