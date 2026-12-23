@@ -21,7 +21,7 @@ Do the steps for your system. Then install the suite in your game project.
 
    ```bash
    brew install jq git-lfs uv
-   uv tool install gdtoolkit
+   uv tool install gdtoolkit==4.8.0
    uv tool update-shell
    ```
 
@@ -45,7 +45,7 @@ Do the steps for your system. Then install the suite in your game project.
    sudo apt update
    sudo apt install -y git git-lfs jq xvfb curl unzip xz-utils
    curl -LsSf https://astral.sh/uv/install.sh | sh
-   uv tool install gdtoolkit
+   uv tool install gdtoolkit==4.8.0
    uv tool update-shell
    ```
 
@@ -80,7 +80,7 @@ Do the steps for your system. Then install the suite in your game project.
    bash install.sh ~/games/my-game
    ```
 
-3. Install the gdUnit4 addon in `addons/gdUnit4/` of the Godot project. The tests use it.
+3. Install the gdUnit4 addon, version `v6.2.3` (`github.com/godot-gdunit-labs/gdUnit4`), in `addons/gdUnit4/` of the project. The tests use it. Do this before the project setup story.
 4. Set up the Blender add-on for 3D work. `.mcp.json` has the MCP server with the name `Blender`. Install the add-on from the Blender Lab project (`projects.blender.org/lab/blender_mcp`) and enable it in Blender. Follow its instructions to start the connection. Keep only one MCP server with the name `Blender`. If you set one up in your user settings, remove it or the project one.
 5. Start Claude Code in the project folder. Claude Code reads `.claude/settings.json` and `.mcp.json` at the start of a session. Restart it after a change to the hooks. Approve the `Blender` server when Claude Code asks.
 
@@ -101,6 +101,16 @@ If the project already had its own `CLAUDE.md`, `.claude/settings.json`, or `.mc
 ### Git LFS
 
 The install script runs `git lfs track` for `.blend`, `.glb`, `.png`, `.jpg`, `.webp`, `.wav`, and `.ogg`. Commit `.gitattributes` before you commit a binary file. The patterns are case-sensitive. Free GitHub accounts have 10 GiB of LFS storage and 10 GiB of LFS traffic each month.
+
+## Autonomous work
+
+The sandbox is off. Agents can run any command with your user rights. On the server, use a separate user that has no other keys.
+
+The hook `guard.sh`, when `.claude/settings.json` registers it, blocks web requests that send data with `curl` or `wget`, force pushes, and access to secret files. It catches mistakes. It is not a complete wall. The Blender MCP server can run any Python code.
+
+To stop the permission prompts, set `permissions.allow` in `.claude/settings.json` yourself.
+
+For pull requests, the project needs a GitHub remote and the `gh` command.
 
 ## Reference images
 
