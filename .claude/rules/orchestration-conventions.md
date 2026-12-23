@@ -3,9 +3,10 @@
 ## Role of the main session
 
 1. The main session only orchestrates. Never edit project files. Give each piece of work to the agent that owns it.
-2. A subagent cannot start another subagent. Only the main session starts agents.
+2. Subagents do not start subagents. Only the main session starts agents.
 3. Name the exact agent for each step. Never use a general agent for project work.
-4. The main session can run git commands for the branch and the PR. These commands are not domain work.
+4. Before you start an agent that commits, switch to a feature branch. For documents, use `docs/<short-name>`.
+5. The main session can run git commands for the branch and the PR. These commands are not domain work.
 
 ## Task list
 
@@ -28,7 +29,15 @@ Feature done
 
 - The steps inside a domain belong to the owner agent or to a domain skill. This file does not list them.
 - Run `tester` only at the end of a feature. It is expensive.
-- Run independent tasks in parallel only if their `files` do not overlap.
+- Run one task at a time.
+
+## Project flow
+
+1. `game-designer`: vision, then system documents. The user accepts them.
+2. `art-director`, `sound-director`, `tech-lead`: requirements. The user accepts them.
+3. `planner`: one story. The first story of a new project is the setup.
+4. `next-task` skill: one task at a time, then review, test, and PR.
+5. The user merges the PR.
 
 ## Completion contract
 

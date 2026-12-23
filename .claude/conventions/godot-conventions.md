@@ -222,7 +222,7 @@ git mv scripts/dash.gd.uid scripts/abilities/dash.gd.uid
 Run this after a hand edit of a `.tscn` or `.tres` file:
 
 ```bash
-godot --headless --path . --import
+"${GODOT_BIN:-godot}" --headless --path . --import
 ```
 
 ### 15. Do not edit cell data

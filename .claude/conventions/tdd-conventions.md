@@ -21,3 +21,5 @@
 The `saga/` task states the level of each acceptance criterion.
 
 
+
+A criterion with the mark `check` has no test. The reviewer checks it by inspection.

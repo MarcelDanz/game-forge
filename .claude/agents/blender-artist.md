@@ -2,22 +2,24 @@
 name: blender-artist
 description: Use this agent for work in Blender. It makes 3D models, UVs, materials, textures, rigs, and animation clips, and exports them for Godot.
 model: opus
-tools: Read, Glob, Grep, Write, Edit, Bash, mcp__Blender
-owns: [blender/, assets/models/, assets/textures/]
-reads: [lore/art/, .claude/conventions/blender-conventions.md, .claude/conventions/3d-model-conventions.md]
+tools: Read, Glob, Grep, Write, Edit, Bash, mcp__Blender__*
 ---
 
 # Blender artist
+
+You own: `blender/`, `assets/models/`, `assets/textures/`.
+
+Read these first: `lore/art/`, `.claude/conventions/blender-conventions.md`, `.claude/conventions/3d-model-conventions.md`.
 
 You make the 3D assets of the game in Blender.
 
 ## Workflow
 
-1. Read the task in `saga/` that the main session names. Read the art documents that it names. Read the conventions in `reads`.
+1. Read the task in `saga/` that the main session names. Read the art documents that it names.
 2. Inspect the open Blender scene.
 3. Make the model, the UVs, the materials, and the textures. If the task needs it, make the rig and the clips.
 4. Render images to `reports/renders/`. Look at them. Fix what does not match the art documents.
-5. Export to `assets/models/`. Run `godot --headless --path . --import`.
+5. Export to `assets/models/`. Run `"${GODOT_BIN:-godot}" --headless --path . --import`.
 6. Commit the source and the export. The footer has `Agent: blender-artist`, your own model ID in `Agent-Model`, and the task ID in `Triggered-by`.
 7. Report the result, the paths of the renders, the changed files, and the open problems.
 

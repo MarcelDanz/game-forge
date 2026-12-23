@@ -132,7 +132,7 @@ The example is only an example. Do not copy its content.
 
 ## Reference list
 
-The user finds the reference images. You write the list in `lore/game-design/references.md`, with the images in `lore/game-design/references/`. Use the same format as the art list in `write-requirements-doc` (the section "Reference list"), with the ID prefix `GD-REF`. Example: `GD-REF1_dash-feel.png`.
+The user finds the reference images. You write the list in `lore/game-design/references.md`, with the images in `lore/game-design/references/`. Use the same format as the art list (the section "Reference list" in `.claude/skills/write-requirements-doc/SKILL.md`), with the ID prefix `GD-REF`. Example: `GD-REF1_dash-feel.png`.
 
 ## Rules
 

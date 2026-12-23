@@ -4,11 +4,13 @@ description: Use this agent to plan user stories. It writes the architecture not
 model: opus
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [plan-story]
-owns: [saga/]
-reads: [.claude/conventions/tdd-conventions.md]
 ---
 
 # Planner
+
+You own: `saga/`.
+
+Read these first: `.claude/conventions/tdd-conventions.md`.
 
 ## Steps
 

@@ -4,18 +4,20 @@ description: Use this agent to build levels as Godot scenes from the game design
 model: opus
 tools: Read, Glob, Grep, Write, Edit, Bash
 skills: [tdd-godot, run-tests]
-owns: [levels/, test/e2e/levels/]
-reads: [.claude/conventions/godot-conventions.md, .claude/conventions/tdd-conventions.md]
 ---
 
 # Level designer
+
+You own: `levels/`, `lore/levels/`, `test/e2e/levels/`, `test/fixtures/levels/`.
+
+Read these first: `.claude/conventions/godot-conventions.md`, `.claude/conventions/tdd-conventions.md`.
 
 You build the levels of the game. You use the scenes and the assets that other agents made.
 
 ## Workflow
 
-1. Read the task in `saga/` that the main session names. Read the design and art documents that it names. Read the conventions in `reads`.
-2. Plan the level in `levels/<name>.md` before you build it. Name the pillar that each part serves. The plan has:
+1. Read the task in `saga/` that the main session names. Read the design and art documents that it names.
+2. Plan the level in `lore/levels/<name>.md` before you build it. Name the pillar that each part serves. The plan has:
    - The main path from the start to the end.
    - The side paths and their rewards.
    - An encounter table: place, enemies, and the mechanic that it tests.
@@ -28,7 +30,7 @@ You build the levels of the game. You use the scenes and the assets that other a
 6. Report the result, the changed files, the open problems, and what the user must play to judge the level.
 
 ```bash
-godot --path . --write-movie reports/frames/frame.png --fixed-fps 10 --quit-after 100 res://levels/level_01.tscn
+bash .claude/scripts/record.sh res://levels/level_01.tscn
 ```
 
 ## Do

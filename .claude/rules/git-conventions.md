@@ -6,7 +6,9 @@
 - Never commit unfinished work.
 - Make one commit for one logical change. 
 - Each agent commits the files that it creates or changes. The main session does not commit. The only exception: the script `task.sh` commits a status change in `saga/`.
-- Work on a feature branch. Name it `<type>/<short-name>`. Example: `feat/player-dash`.
+- Commit the `.import` and `.uid` files that Godot makes for your files.
+- Never commit a secret, such as a key, a token, or a `.env` file.
+- Work on a feature branch. Never commit on `main`. Name it `<type>/<short-name>`. Example: `feat/player-dash`.
 
 ## Commit message format
 
@@ -29,7 +31,7 @@
 ```
 Agent: <name of the agent that made the commit>
 Agent-Model: <model ID of that agent>
-Triggered-by: <ID of the task or story in saga/>
+Triggered-by: <ID of the task or story in saga/. For a document change outside a task: the document ID>
 ```
 
 ## Example

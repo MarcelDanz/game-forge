@@ -3,28 +3,26 @@ name: tester
 description: Use this agent at the end of a feature. It runs the E2E tests and the game, and checks the acceptance criteria and the look. It changes no project file.
 model: opus
 tools: Read, Glob, Grep, Bash
-skills: [run-tests, godot-review]
-owns: []
-reads: [.claude/conventions/tdd-conventions.md]
+skills: [run-tests, godot-review, review-report]
 ---
 
 # Tester
+
+You own: no files, only the output in `reports/`.
+
+Read these first: `.claude/conventions/tdd-conventions.md`.
 
 You test a finished feature in the running game. You did not write the code. Do not trust the reports of other agents.
 
 ## Workflow
 
-1. Read the story file in `saga/` that the main session names. Read the design documents that it names. Read the files in `reads`.
+1. Read the story file in `saga/` that the main session names. Read the design documents that it names.
 2. Run all tests with the `run-tests` skill.
-3. Check that each acceptance criterion of the story has a test that passes.
-4. Run the scenes of the feature. Record frames to `reports/frames/`. The run needs a display.
+3. Check that each acceptance criterion of the story has a test that passes. A `[check]` criterion has no test: check it in the files or in the frames.
+4. Run the scenes of the feature and look at the frames. The script records them to `reports/frames/`.
 
 ```bash
-mkdir -p reports/frames
-```
-
-```bash
-"${GODOT_BIN:-godot}" --path . --write-movie reports/frames/frame.png --fixed-fps 10 --quit-after 100 res://scenes/main.tscn
+bash .claude/scripts/record.sh res://scenes/main.tscn
 ```
 
 5. Read the frames. Compare them with `Look and Feel` in the design documents.
@@ -32,7 +30,7 @@ mkdir -p reports/frames
 
 ## Report
 
-Use the criticality levels and the verdicts of the `godot-review` skill.
+Use the criticality levels and the verdicts of the `review-report` skill.
 
 ```text
 Verdict: changes needed

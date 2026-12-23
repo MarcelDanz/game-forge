@@ -1,7 +1,6 @@
 ---
 name: plan-story
 description: Use this skill when you plan a user story. It gives the file format, the ID format, and the rules for the architecture notes, the tasks, and the acceptance criteria in saga/.
-reads: [.claude/conventions/tdd-conventions.md]
 ---
 
 # PLAN-STORY
@@ -42,6 +41,8 @@ Branch: feat/<short-name>
 
 ## Rules
 
+In a new project, the first story is the project setup: `godot-dev` creates `project.godot` and `scenes/main.tscn`.
+
 1. Make each task small. One task has one owner and one logical change.
 2. Name the `Owner` and the `Reviewer` as agents from `.claude/agents/`. Use these pairs:
 
@@ -52,9 +53,10 @@ Branch: feat/<short-name>
 | `blender-artist` | `art-director` |
 | `sound-designer` | `sound-director` |
 | `art-director`, `sound-director`, `tech-lead` | `game-designer` |
-3. In `Files`, list every path that the task can change. The owner must not change other paths.
-4. Write each criterion so that one test can check it. Use one When in each criterion.
-5. Mark each criterion `integration` or `e2e`. Use the levels in `.claude/conventions/tdd-conventions.md`.
+
+3. In `Files`, list every path that the task can change. The paths must be in the owned paths of the owner. The owner must not change other paths.
+4. Write each criterion so that one test or one inspection can check it. Use one When in each criterion.
+5. Mark each criterion `integration`, `e2e`, or `check`. Use `check` only when no test is possible: art, audio files, documents, and look. The reviewer checks it by inspection. For the other two, use the levels in `.claude/conventions/tdd-conventions.md`.
 6. Write criteria for behavior that a player or a user can see. Do not write criteria for the code structure.
 7. Put the shape of each signal, resource field, and interface in the architecture notes. Do this before you write tasks.
 8. Do not edit a task with the status `done`. Make a new task.

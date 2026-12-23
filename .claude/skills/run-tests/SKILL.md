@@ -35,5 +35,5 @@ bash .claude/scripts/run-tests.sh res://test/integration/test_player_dash.gd
 
 - Exit code 0: all tests pass.
 - Any other exit code: a test fails, a test leaves orphan nodes, or the run did not work. Read the output.
-- A run that finds no test also gives exit code 0. Check the number of tests in the output.
+- The script fails when `scripts/` has code and `test/` has no test. Check the number of tests in the output.
 - The reports are in `reports/`.

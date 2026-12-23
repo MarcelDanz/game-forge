@@ -1,12 +1,14 @@
 #!/bin/bash
 # Handle the tasks in saga/.
-# Usage: bash .claude/scripts/task.sh next
+# Usage: bash .claude/scripts/task.sh next [story file]
+#        next prints: a task, "none" (all done), or "blocked <tasks>".
 #        bash .claude/scripts/task.sh status <task ID> <open|in progress|done|blocked>
 
 cd "$(dirname "$0")/../.." || exit 1
 shopt -s nullglob
 files=(saga/*.md)
-[[ ${#files[@]} -gt 0 ]] || { echo "No story file in saga/." >&2; exit 1; }
+[[ "$1" == next && -n "$2" ]] && files=("$2")
+[[ ${#files[@]} -gt 0 && -f ${files[0]} ]] || { echo "No story file in saga/." >&2; exit 1; }
 
 case "$1" in
   next)
@@ -25,7 +27,8 @@ case "$1" in
           for (j = 1; j <= count; j++) if (d[j] ~ /^S[0-9]+-T[0-9]+$/ && status[d[j]] != "done") ready = 0
           if (ready) { print t, file[t]; exit }
         }
-        print "none"
+        for (i = 1; i <= n; i++) if (status[order[i]] != "done") rest = rest " " order[i]
+        print (rest ? "blocked" rest : "none")
       }' "${files[@]}"
     ;;
   status)
@@ -33,12 +36,15 @@ case "$1" in
     new=$3
     case "$new" in open | "in progress" | done | blocked) ;; *) echo "Unknown status: $new" >&2; exit 1 ;; esac
     file=$(grep -l "^### $id:" "${files[@]}")
-    [[ -n "$file" ]] || { echo "Unknown task: $id" >&2; exit 1; }
+    [[ -n "$file" && $(cat "${files[@]}" | grep -c "^### $id:") -eq 1 ]] || { echo "Unknown or duplicate task: $id" >&2; exit 1; }
+    awk -v id="$id" '/^### / { inside = ($2 == id ":") } inside && /^- Status: / { found = 1 } END { exit !found }' "$file" ||
+      { echo "Task $id has no Status line." >&2; exit 1; }
     awk -v id="$id" -v new="$new" '
       /^### / { inside = ($2 == id ":") }
       inside && /^- Status: / { $0 = "- Status: " new }
       { print }' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-    git diff --quiet -- "$file" && exit 0
+    git add -- "$file"
+    git diff --cached --quiet -- "$file" && exit 0
     git commit -q -m "chore(saga): set $id to $new" \
       -m "Agent: task-script
 Agent-Model: none
