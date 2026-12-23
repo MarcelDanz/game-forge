@@ -127,9 +127,13 @@ cp "$new_manifest" "$manifest"
 # Add the ignore lines that are missing.
 touch "$target/.gitignore"
 [[ -z $(tail -c1 "$target/.gitignore") ]] || echo >> "$target/.gitignore"
-for line in "reports/" ".godot/" "*.blend1" ".claude/suite-backup/" ".claude/settings.local.json"; do
+for line in "reports/" ".godot/" "*.blend1" ".env" ".env.*" "*.pem" "*.key" "*.p12" "*.keystore" ".claude/suite-backup/" ".claude/settings.local.json"; do
   grep -qxF "$line" "$target/.gitignore" || echo "$line" >> "$target/.gitignore"
 done
+
+# Godot must not import the images in these folders.
+mkdir -p "$target/lore" "$target/reports"
+touch "$target/lore/.gdignore" "$target/reports/.gdignore"
 
 cd "$target"
 git rev-parse --is-inside-work-tree > /dev/null 2>&1 || git init -q -b main

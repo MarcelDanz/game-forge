@@ -7,7 +7,7 @@ file=$(jq -r '.tool_input.file_path // empty')
 [[ "$file" == *.gd ]] || exit 0
 
 for tool in gdformat gdlint; do
-  command -v "$tool" > /dev/null || { echo "$tool is missing. Install gdtoolkit: pip install gdtoolkit" >&2; exit 2; }
+  command -v "$tool" > /dev/null || { echo "$tool is missing. Install gdtoolkit: uv tool install gdtoolkit" >&2; exit 2; }
 done
 
 gdformat "$file" || exit 2

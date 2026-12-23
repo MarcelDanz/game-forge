@@ -1,3 +1,11 @@
 reports/
 .godot/
 *.blend1
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.keystore
+.claude/settings.local.json
+.claude/suite-backup/

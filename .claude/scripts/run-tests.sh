@@ -11,6 +11,16 @@ case "${1:-all}" in
   *) path=$1 ;;
 esac
 
+# gdUnit4 passes a run without tests. Code without tests must fail.
+has_files() { [[ -n $(find "$1" -name '*.gd' -not -path 'test/fixtures/*' 2> /dev/null | head -n 1) ]]; }
+if has_files scripts && ! has_files test; then
+  echo "scripts/ has code, but test/ has no test." >&2
+  exit 1
+fi
+
+# Godot must not import the reports.
+mkdir -p reports && touch reports/.gdignore
+
 export GODOT_BIN="${GODOT_BIN:-$(command -v godot)}"
 
 [[ -x "$GODOT_BIN" ]] || { echo "Godot is missing. Set GODOT_BIN to the Godot program." >&2; exit 1; }
