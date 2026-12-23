@@ -1,8 +1,6 @@
 ---
 name: tdd-godot
 description: Use this skill when you write a test or implement a task with TDD. It gives the RED, GREEN, REFACTOR workflow and the gdUnit4 patterns for integration tests and E2E tests.
-reads: [.claude/conventions/tdd-conventions.md]
-related: [run-tests]
 ---
 
 # TDD-GODOT
@@ -44,6 +42,8 @@ Example integration test. It uses the real player scene, real input, and real ph
 # File: test/integration/test_player_dash.gd
 # Criterion: <ID of the acceptance criterion>
 # Level: integration
+extends GdUnitTestSuite
+
 func test_dash_moves_player_forward() -> void:
 	# Given
 	var runner := scene_runner("res://test/fixtures/player_on_flat_ground.tscn")
@@ -96,6 +96,8 @@ An E2E test loads the real main scene. It sends input like a player. It waits fo
 # File: test/e2e/test_level_01_completion.gd
 # Criterion: <ID of the acceptance criterion>
 # Level: e2e
+extends GdUnitTestSuite
+
 func test_player_completes_level_01() -> void:
 	# Given
 	var runner := scene_runner("res://scenes/main.tscn")
@@ -127,6 +129,8 @@ Use a parameterized test when one criterion has several pairs of input and expec
 ```gdscript
 # Criterion: <ID of the acceptance criterion>
 # Level: integration
+extends GdUnitTestSuite
+
 func test_armor_reduces_damage(armor: int, expected_damage: int, test_parameters := [
 	[0, 10],
 	[5, 5],

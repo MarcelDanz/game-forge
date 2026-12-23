@@ -34,4 +34,7 @@ runner=()
 [[ "$(uname)" == Linux && -z "${DISPLAY:-}" ]] && command -v xvfb-run > /dev/null && runner=(xvfb-run -a)
 
 # -c runs all tests after a failure.
-"${runner[@]}" bash addons/gdUnit4/runtest.sh -a "$path" -c
+# The limit is below the hook timeout, so that a hung test does not open the commit gate.
+perl -e 'my $limit = shift; my $pid = fork; if (!$pid) { setpgrp; exec @ARGV or exit 127 }
+  $SIG{ALRM} = sub { kill "KILL", -$pid; print STDERR "The tests took too long.\n"; exit 124 };
+  alarm $limit; waitpid $pid, 0; exit($? & 127 ? 1 : $? >> 8)' 540 "${runner[@]}" bash addons/gdUnit4/runtest.sh -a "$path" -c

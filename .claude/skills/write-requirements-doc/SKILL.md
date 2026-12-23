@@ -1,7 +1,6 @@
 ---
 name: write-requirements-doc
 description: Use this skill when you write or change an art, audio, or technical requirements document in lore/. It gives the file format and the IDs.
-related: [write-design-doc]
 ---
 
 # WRITE-REQUIREMENTS-DOC

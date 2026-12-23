@@ -7,17 +7,24 @@
 cd "$(dirname "$0")/../.." || exit 1
 shopt -s nullglob
 files=(saga/*.md)
-[[ "$1" == next && -n "$2" ]] && files=("$2")
 [[ ${#files[@]} -gt 0 && -f ${files[0]} ]] || { echo "No story file in saga/." >&2; exit 1; }
 
 case "$1" in
   next)
     # Print the first task "in progress", else the first open task whose dependencies are done.
-    awk '
-      /^### S[0-9]+-T[0-9]+:/ { id = $2; sub(/:$/, "", id); order[++n] = id; file[id] = FILENAME; next }
+    # The story file limits the output. Dependencies can point to each story.
+    [[ -z "$2" || -f "$2" ]] || { echo "No such story file: $2" >&2; exit 1; }
+    awk -v only="$2" '
+      /^### S[0-9]+-T[0-9]+:/ { id = $2; sub(/:$/, "", id); file[id] = FILENAME; if (only == "" || FILENAME == only) order[++n] = id; next }
+      /^### / { printf "Bad task header in %s: %s\n", FILENAME, $0 > "/dev/stderr"; bad = 1; exit 1 }
       /^- Status: / { sub(/^- Status: /, ""); status[id] = $0 }
       /^- Depends on: / { sub(/^- Depends on: /, ""); deps[id] = $0 }
       END {
+        if (bad) exit 1
+        for (t in deps) {
+          count = split(deps[t], d, /[, ]+/)
+          for (j = 1; j <= count; j++) if (d[j] != "none" && d[j] != "" && !(d[j] in file)) { printf "%s: unknown dependency %s\n", t, d[j] > "/dev/stderr"; exit 1 }
+        }
         for (i = 1; i <= n; i++) if (status[order[i]] == "in progress") { print order[i], file[order[i]]; exit }
         for (i = 1; i <= n; i++) {
           t = order[i]

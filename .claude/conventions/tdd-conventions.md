@@ -17,9 +17,6 @@
 
 - `integration`: tests the behavior of one module with its real collaborators.
 - `e2e`: tests the real game scenes through the scene runner.
+- `check`: has no test. The reviewer checks it by inspection.
 
 The `saga/` task states the level of each acceptance criterion.
-
-
-
-A criterion with the mark `check` has no test. The reviewer checks it by inspection.

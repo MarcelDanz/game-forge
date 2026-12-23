@@ -1,7 +1,6 @@
 ---
 name: godot-shaders
 description: Use this skill when you write or change a .gdshader or .gdshaderinc file, or a particle or screen effect in Godot. It gives the workflow and the check.
-reads: [.claude/conventions/godot-shader-conventions.md]
 ---
 
 # GODOT-SHADERS

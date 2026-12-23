@@ -51,4 +51,4 @@ Check by hand:
 
 - Do not change project files. Write only to `reports/`.
 - Do not commit.
-- Do not report a look as correct if you did not see a frame of it. Use the verdict `not assessed`.
+- Do not report a look as correct if you did not see a frame of it. The recording has no input, so put such a look in `Check by hand`. Use the verdict `not assessed` only when a test or a recording cannot run.

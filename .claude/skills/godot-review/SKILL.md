@@ -33,7 +33,7 @@ Do all checks. Do not stop at the first finding.
 2. **Criteria.** Each `integration` or `e2e` criterion in scope has one test. Check a `[check]` criterion by inspection. The test follows `tdd-conventions.md`. The test can fail: it asserts the result of the criterion, not only that the code runs.
 3. **Test changes.** No test is deleted, skipped, or weakened.
 4. **Code.** The code follows `godot-conventions.md`. Check the part `Easy to miss` with care. Shaders follow `godot-shader-conventions.md`.
-5. **Files.** Each changed file is in the `Files` field of its task. Generated `.import` and `.uid` files of those files are correct.
+5. **Files.** Each changed file is in the `Files` field of its task. Generated `.import` and `.uid` files of those files are correct. Skip `saga/` and `lore/` in this check.
 6. **Design.** The behavior matches the mechanics and the intent that the task names.
 7. **Bugs.** Look for errors that the tests do not cover, such as a freed node, a signal connected two times, or a missing edge case from the design document.
 8. **Commits.** Each commit follows `git-conventions.md`.

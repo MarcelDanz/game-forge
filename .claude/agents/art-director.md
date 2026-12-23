@@ -62,7 +62,7 @@ Read the renders and the frames. List each deviation with its requirement ID and
 - Compare the asset list with the files in `assets/`. List the assets that are missing and the files that no entry names.
 - Write `not assessed` for a point that you could not see. Do not guess.
 
-Change no file, with one exception: after the verdict `approved`, set the status of the delivered assets to `done` and commit.
+Change no file, with one exception: after the verdict `approved` or `approved with suggestions`, set the status of the delivered assets to `done` and commit.
 
 ## Do not
 

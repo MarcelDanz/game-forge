@@ -24,12 +24,16 @@ done
 
 source_dir="$(cd "$(dirname "$0")" && pwd -P)"
 [[ -n $dry ]] || mkdir -p "$target"
+git -C "$source_dir" rev-parse --git-dir > /dev/null 2>&1 ||
+  { echo "No suite files found. Run the script from a Git clone of the suite." >&2; exit 1; }
 [[ ! -d $target ]] || target="$(cd "$target" && pwd -P)"
+[[ $target != / && $target != "$(cd ~ && pwd -P)" ]] ||
+  { echo "Give a project folder, not your home folder or /." >&2; exit 1; }
 [[ $target != "$source_dir" && $target != "$source_dir"/* ]] ||
   { echo "The project folder must not be in the suite folder." >&2; exit 1; }
 
 # An empty list would remove every installed file, so stop.
-files="$(git -C "$source_dir" ls-files --cached --others --exclude-standard -- .claude CLAUDE.md .mcp.json |
+files="$(git -C "$source_dir" ls-files --cached -- .claude CLAUDE.md .mcp.json |
   grep -vxF -e .claude/settings.local.json -e .claude/suite-manifest | sort -u)"
 [[ -n $files ]] || { echo "No suite files found. Run the script from a Git clone of the suite." >&2; exit 1; }
 
@@ -127,7 +131,7 @@ cp "$new_manifest" "$manifest"
 # Add the ignore lines that are missing.
 touch "$target/.gitignore"
 [[ -z $(tail -c1 "$target/.gitignore") ]] || echo >> "$target/.gitignore"
-for line in "reports/" ".godot/" "*.blend1" ".env" ".env.*" "*.pem" "*.key" "*.p12" "*.keystore" ".claude/suite-backup/" ".claude/settings.local.json"; do
+for line in "reports/" ".godot/" "*.blend1" ".env" ".env.*" "*.pem" "*.key" "*.p12" "*.keystore" ".claude/suite-backup/" ".claude/settings.local.json" ".claude/worktrees/"; do
   grep -qxF "$line" "$target/.gitignore" || echo "$line" >> "$target/.gitignore"
 done
 
@@ -157,4 +161,4 @@ for tool in jq gdformat gdlint uvx; do
 done
 [[ -n "${GODOT_BIN:-}" || -n "$(command -v godot || true)" ]] || echo "Warning: Godot is missing. Set GODOT_BIN. See README.md."
 
-echo "Done. gdUnit4 must be in addons/gdUnit4/ of the project: $target"
+echo "Done. Next: put gdUnit4 in addons/gdUnit4/, then commit all files on main: $target"
