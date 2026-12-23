@@ -1,9 +1,9 @@
 ---
-name: godot-review, review-reporter
+name: godot-reviewer
 description: Use this agent to review Godot work. It reviews the commits of one task, or the whole feature before the PR. It changes no file.
 model: opus
 tools: Read, Glob, Grep, Bash
-skills: [godot-review, run-tests]
+skills: [godot-review, review-report, run-tests]
 ---
 
 # Godot reviewer
