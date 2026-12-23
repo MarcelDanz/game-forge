@@ -81,8 +81,9 @@ Do the steps for your system. Then install the suite in your game project.
    ```
 
 3. Install the gdUnit4 addon, version `v6.2.3` (`github.com/godot-gdunit-labs/gdUnit4`), in `addons/gdUnit4/` of the project. The tests use it. Do this before the project setup story.
-4. Set up the Blender add-on for 3D work. `.mcp.json` has the MCP server with the name `Blender`. Install the add-on from the Blender Lab project (`projects.blender.org/lab/blender_mcp`) and enable it in Blender. Follow its instructions to start the connection. Keep only one MCP server with the name `Blender`. If you set one up in your user settings, remove it or the project one.
-5. Start Claude Code in the project folder. Claude Code reads `.claude/settings.json` and `.mcp.json` at the start of a session. Restart it after a change to the hooks. Approve the `Blender` server when Claude Code asks.
+4. Commit all files on `main`, with `addons/`. Each story works in a Git worktree, which gets only committed files.
+5. Set up the Blender add-on for 3D work. `.mcp.json` has the MCP server with the name `Blender`. Install the add-on from the Blender Lab project (`projects.blender.org/lab/blender_mcp`) and enable it in Blender. Follow its instructions to start the connection. Keep only one MCP server with the name `Blender`. If you set one up in your user settings, remove it or the project one.
+6. Start Claude Code in the project folder. Claude Code reads `.claude/settings.json` and `.mcp.json` at the start of a session. Restart it after a change to the hooks. Approve the `Blender` server when Claude Code asks.
 
 ### Update a project
 
@@ -106,15 +107,19 @@ The install script runs `git lfs track` for `.blend`, `.glb`, `.png`, `.jpg`, `.
 
 The sandbox is off. Agents can run any command with your user rights. On the server, use a separate user that has no other keys.
 
-The hook `guard.sh`, when `.claude/settings.json` registers it, blocks web requests that send data with `curl` or `wget`, force pushes, and access to secret files. It catches mistakes. It is not a complete wall. The Blender MCP server can run any Python code.
+The hook `guard.sh` blocks web requests that send data with `curl` or `wget`, force pushes, and access to secret files. It catches mistakes. It is not a complete wall. The Blender MCP server can run any Python code.
 
-To stop the permission prompts, set `permissions.allow` in `.claude/settings.json` yourself.
+`.claude/settings.json` allows the tools, so agents do not ask. It works after you trust the folder, once on each machine. Its `deny` rules block reads of secret files and edits of the settings. Commands that read outside the project can still ask. Use auto mode, which decides most of these.
 
 For pull requests, the project needs a GitHub remote and the `gh` command.
 
+## How a story runs
+
+Documents and the story are on `main`. Each story gets its own branch and worktree in `.claude/worktrees/`. All tasks run there. When all reviews pass, the branch is pushed, a pull request is opened, and the worktree is removed. You merge the pull request. A story that fails is thrown away and started again, at most three times.
+
 ## Reference images
 
-The art director and the game designer list the reference images that they need in `lore/art/references.md` and `lore/game-design/references.md`. You find each image, save it at the path in the entry, and tick the box.
+The art director and the game designer list the reference images that they need in `lore/art/references.md` and `lore/game-design/references.md`. You find each image, save it at the path in the entry, and tick the box. Commit and push the files to `main` before the story starts.
 
 ## Folders
 
