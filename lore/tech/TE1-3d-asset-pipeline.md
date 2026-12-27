@@ -1,0 +1,352 @@
+# TE1: 3D asset pipeline
+
+Status: draft
+Serves: the suite itself (no design document exists)
+Related: `.claude/conventions/blender-conventions.md`, `.claude/conventions/3d-model-conventions.md`
+
+This document is a plan. Nothing in it is built or tested. All numbers are proposals.
+`(guess)` marks a statement that the user did not give. On a heading, it applies to the full section.
+
+## Goal
+
+The suite makes 3D assets at AAA level. AI does all the work. The user reviews and approves. The first case is the main character of a game.
+
+The current results of `blender-artist` have low quality for these reasons (guess):
+
+- No concept step and no reference images exist.
+- No high-poly, retopology, or bake steps exist.
+- The conventions ask for the "fewest polygons", textures of 256 to 1024, and one palette texture.
+- The agent reviews its own renders and has no score list.
+
+## Requirements
+
+TE1-R1: AI makes each asset. The pipeline uses no asset library and no human artist.
+Reason: The user decided this.
+
+TE1-R2: The pipeline can use Blender add-ons and integrations, such as MPFB.
+Reason: The user permits them.
+
+TE1-R3: Each process step works without a template.
+Reason: Templates are products of the process. They do not exist at the start.
+
+TE1-R4: Each process step is one skill.
+Reason: The suite can then improve each step alone. Fine tuning for each asset class comes later.
+
+TE1-R5: The user gives the final approval of each asset.
+Reason: The user reviews. AI does the work.
+
+TE1-R6: A check follows each step. (guess)
+Reason: An error in an early step makes all later steps worse.
+
+TE1-R7: The maker and the reviewer of a step are different agents. The reviewer uses written criteria. (guess)
+Reason: An agent that reviews its own work finds too few errors.
+
+TE1-R8: Each asset type can use a different solution for a step. (guess)
+Reason: One method does not fit all shapes.
+
+TE1-R9: Scripts measure. Agents judge. (guess)
+Reason: Agents are still weak at 3D spatial judgment ([source](https://arxiv.org/pdf/2610.23986)).
+
+TE1-R10: An asset passes only when each visual score is 4 or more, on a scale of 1 to 5. (guess)
+Reason: One weak area lowers the quality of the full asset.
+
+TE1-R11: Each tool runs on Apple Silicon without an NVIDIA GPU.
+Reason: The user has no NVIDIA GPU.
+
+## AAA criteria (guess)
+
+These criteria are proposals. They are not a standard.
+
+| Criterion | Target |
+|---|---|
+| Form | Good silhouette and form |
+| Surface | Visible surface detail |
+| Materials | PBR textures with wear and a clear difference between materials |
+| Texel density | Even, mostly 2K to 4K textures |
+| Mesh | Clean topology and UVs, in budget, with LODs |
+| Deformation | Correct in motion |
+| Concept | The model matches the concept |
+
+Hard-surface assets made by code can possibly come near this level. Organic assets are the main risk.
+
+## Process
+
+| Step | Input | Output | Skill | Agent |
+|---|---|---|---|---|
+| 1 Specification | Game design and art documents | Asset sheet | `asset-spec` | `art-director` |
+| 2 Concept | Asset sheet | Approved multi-view references | `asset-concept` | A: `art-director`, B: `concept-artist` |
+| 3 Shape | References | High-detail model | `asset-shape` | `blender-artist` |
+| 4 Game mesh | High-detail model | Low-poly mesh with clean topology | `asset-mesh` | `blender-artist` |
+| 5 UV | Game mesh | UV layout | `asset-uv` | `blender-artist` |
+| 6 Bake | High and low meshes | Normal and occlusion maps | `asset-bake` | `blender-artist` |
+| 7 Texture and material | Maps, references | PBR materials | `asset-texture` | `blender-artist` |
+| 8 Rig (moving assets) | Textured mesh | Rigged model | `asset-rig` | `blender-animator` |
+| 9 Animation (moving assets) | Rigged model | Clips | `asset-animate` | `blender-animator` |
+| 10 Godot integration | Model and clips | Scene with materials, collision, LODs | `asset-godot` | `godot-dev` |
+| 11 Acceptance | Scene | Pass, or return to a named step | `asset-review` | `asset-reviewer` |
+
+## Step details (guess)
+
+### 1 Specification
+
+Each asset has one text file. The top part is machine-readable. Prose follows: function, story, must-have items, and acceptance criteria.
+
+```yaml
+id: CH-001
+name: <name>
+class: character
+role: <role>
+template: <optional>
+height_m: 1.72
+camera_distance_m: [2, 6]
+budget:
+  triangles: 70000
+  materials: 4            # skin, hair, cloth, gear
+  textures_px: {body: 4096, gear: 2048}
+rig:
+  skeleton: godot-humanoid
+  weights_per_vertex: 4
+  face_shapes: arkit-52
+  secondary_motion: [hair, scarf]
+animations: [idle, walk, run, sprint, jump, fall, land, climb, crouch, interact, hit, die]
+references: []
+status: draft
+```
+
+### 2 Concept
+
+Source: [the brainstorm of the user](https://claude.ai/artifact/GGCx1JEpmmUQ4KQHhMLcU7).
+
+Part A, one time for each game:
+
+| Step | Work | Gate |
+|---|---|---|
+| A1 Art direction | One page: mood, world, camera, detail level, "never" list | Another person describes the same game |
+| A2 Mood board | 12 to 20 images with reasons. Groups: shape, material, light, never | No images disagree |
+| A3 Style tests | The same scene in 3 to 5 styles. Keep 3 to 5 style anchors | A tower, a character, and a prop look like one game |
+| A4 Style guide | Rules that a person can check, and an AI style block | 5 new subjects obey it |
+
+Part B, for each important asset:
+
+| Step | Work | Gate |
+|---|---|---|
+| B1 Brief | Function, story, size, must-have items | Each item has a reason |
+| B2 References | Find references | One for each part and material |
+| B3 Thumbnails | 10 to 50 black silhouettes, 3 batches or less | Recognizable at a very small size |
+| B4 Sketches | Sketches in three grays | The brief explains the selection |
+| B5 Volume check | Blender blockout, fixed cameras, orthographic front, side, and back, gray renders, AI paintover | All views agree. Moving parts work |
+| B6 Color | 3 to 4 versions, made by edits of the approved image | Obeys A4. The focus is clear in gray |
+| B7 Final concept | Three-quarter view | No design question is open |
+| B8 Reference sheet | Flat light, plain background, no perspective, one baseline, scale, materials, close-ups. Overlay check at 50% on the B5 renders | Another person can describe the back, the inside, and the size |
+
+- Always continue from the approved image of the last gate.
+- Check the licenses of the inputs. Do not use the name of a living artist as a style.
+- Characters: test run, climb, and crouch in B5. Use an A-pose in B8. Show the body without equipment.
+
+### 3 Shape
+
+Work in Blender in this loop: plan, read the Blender documents, write code, render fixed views, overlay the references, list the differences, fix one group, verify. [LL3M](https://threedle.github.io/ll3m/) does a multi-agent form of this loop. Measure the silhouette overlap. Do not only look.
+
+- Without a template: the methods are experiments. See "Benchmark".
+- With a human template (MPFB):
+  - Body: fit the proportions by silhouette overlap, then fit the landmarks.
+  - Clothing: separate shells with cloth simulation.
+  - Gear: hard-surface modifiers.
+  - Hair: cards from curves.
+  - Detail: displacement and masks.
+- The face and the hair are the main risks.
+
+### 4 Game mesh
+
+| Free tool | Note |
+|---|---|
+| Blender Decimate, QuadriFlow | Built in |
+| Instant Meshes | No updates since 2019 |
+| QRemeshify | Blender add-on |
+| AutoRemesher | MIT license |
+| Godot automatic LODs | Built in |
+
+- With a template: keep the topology of the body.
+- Without a template: the retopology of a character is the hardest open problem.
+- Check the license of each tool.
+
+### 5 UV
+
+- With a template: make the UVs of the body one time.
+- Without a template: set seams by script on hard edges and hidden sides, unwrap, then pack.
+- Mirror only where wear can repeat. Give the face more space.
+- Checks: overlap, stretch, texel density, island margin.
+
+### 6 Bake
+
+Bake from high to low with a cage in Cycles, one part at a time. Maps: normal, occlusion, curvature, thickness, material ID. Compare the renders.
+
+### 7 Texture and material
+
+- Use the Blender add-on [StableGen](https://github.com/sakalond/StableGen) with a ComfyUI server. AI projects images from several views and estimates the PBR maps.
+- Make wear and dirt from the baked maps.
+- Video memory: about 8 GB for SDXL, 16 GB or more for larger models.
+- NVIDIA is recommended. Mac support is less tested.
+
+### 8 Rig
+
+- Use a skeleton with the Godot humanoid bone names. Export only the deform bones.
+- Make automatic weights, then correct and test them. Use 4 weights or less for each vertex.
+- Add corrective shapes at the shoulders, elbows, hips, and knees.
+- Add eye bones, a jaw bone, and face shapes.
+- Use Rigify only when control handles are necessary.
+- With a template: move the joints by defined vertex groups. Transfer the weights to the clothing. Attach rigid gear to one bone.
+- Hair and scarf: bones with `SpringBoneSimulator3D` in Godot.
+- Pose test: arms up, deep crouch, long step, torso twist, open mouth. Measure clipping and volume loss.
+
+### 9 Animation
+
+| Source | Use | Limits |
+|---|---|---|
+| Key poses by script | Idle and simple clips | Stiff |
+| Text-to-motion with Kimodo, community Apple Silicon port | Most clips | See D3 |
+| Motion capture from AI video | Special actions | Jitter, depth errors |
+
+For each clip: make several candidates, retarget, lock the feet, close the loop, select in-place or root motion, and set the timing. Check foot slide, loop seam, and clipping by numbers. Check the timing by frame strips.
+
+### 10 Godot integration
+
+1. Export a GLB with the deform bones, the face shapes, and the clips.
+2. Set the import options by script: humanoid bone map, A-pose correction, loop flags.
+3. Set the shaders in a post-import script.
+4. Build the scene: skeleton, spring bones, collision capsule, `AnimationTree`.
+5. Build a test scene with the light and the camera of the game.
+
+### 11 Acceptance
+
+| Check | Content |
+|---|---|
+| Numbers | Triangles, materials, texture size, weights, UV overlap, silhouette match, foot slide |
+| Visual | Fixed cameras beside the references. Scores of 1 to 5 for silhouette, proportions, face, materials, deformation, motion, style |
+| In game | Turntable, all clips, gameplay distance, frame time |
+
+Calibrate the reviewer with good and bad examples. A failure names the step to return to.
+
+## Suite parts (guess)
+
+The main session runs the pipeline, because subagents cannot start subagents.
+
+### Agents
+
+| Agent | State | Work |
+|---|---|---|
+| `art-director` | Exists | Step 1, A1 to A4 |
+| `concept-artist` | New | Step 2, part B |
+| `blender-artist` | Change | Steps 3 to 7 |
+| `blender-animator` | New | Steps 8 and 9 |
+| `godot-dev` | Exists | Step 10 |
+| `asset-reviewer` | New | All gates and step 11. Changes no file |
+| `tester` | Exists | Check in the game |
+
+### Skills
+
+The suite needs 13 skills: the 11 skills in "Process" and these two:
+
+| Skill | Work |
+|---|---|
+| `asset-pipeline` | Runs the steps, the gates, and the returns |
+| `asset-template` | Makes a template from an approved asset. The guided mode stops after each step for a user review and records the direction in the skill of that step |
+
+`asset-shape` holds several methods. `asset-review` holds the score list and the gates.
+
+### Scripts
+
+The scripts are in the skill folders, so that `install.sh` copies them:
+
+- Render fixed views and contact sheets.
+- Make overlays and a silhouette score.
+- Check mesh, UVs, weights, and budgets.
+- Bake and export.
+- Test poses and foot slide.
+- Godot post-import.
+
+### MCP servers and tools
+
+| Part | State | Note |
+|---|---|---|
+| Blender MCP | Exists | |
+| [ComfyUI local MCP](https://comfyui-wiki.com/en/news/2026-08-11-comfy-mcp-local-server) | New | See D2 |
+| Krita MCP of the user | Optional | Small concept corrections |
+| Blender add-ons | New | MPFB, StableGen, Rigify, QRemeshify |
+| Instant Meshes, Kimodo Mac port | New | |
+| Godot command line | Exists | No MCP |
+
+### Changes to existing files
+
+| File | Change |
+|---|---|
+| Blender and 3D model conventions | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the asset sheet |
+| `install.sh`, `README` | Add the setup of the add-ons and ComfyUI |
+| `.claude/settings.json` | The user must allow the new MCP server. Agents cannot edit this file |
+
+## Decisions
+
+### D1: No template is the default
+
+- Context: A template raises the quality of assets in its category, but none exists.
+- Decision (user): The process works without templates. Later, it makes templates for a handful of common shapes. During this work, the user reviews in more detail and gives direction.
+- Other option: Require a template for each asset.
+- Result: The hard problems of steps 3 and 4 stay in scope. The human template can use MPFB.
+
+### D2: ComfyUI runs locally (guess)
+
+- Context: Steps 2 and 7 need an image model.
+- Decision: Run ComfyUI locally. It is free, open source (GPL-3.0), and supports Apple Silicon. For image edits, use Qwen-Image-Edit 2511 (reported Apache 2.0).
+- Other options: Comfy Cloud and API partner nodes cost money. Qwen-Image 2.1 has a research license.
+- Result: The memory of the Mac limits the size of the model.
+
+### D3: Kimodo through an Apple Silicon port (guess)
+
+- Context: The user has no NVIDIA GPU and asked for a replacement for the NVIDIA setup of Kimodo.
+- Decision: Test a community port: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx), [ch1ppyone/kimodo-mlx](https://github.com/ch1ppyone/kimodo-mlx), or [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos).
+- Other option: HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
+- Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. The memory need depends on the port: the resident MLX path suits 64 GB, not 16 GB.
+
+## Benchmark
+
+The user asked for a test character. The details below are proposals. (guess)
+
+The benchmark is in `benchmark/` of this repository. `install.sh` does not copy it into games.
+
+- Subject: one human that tests the face, hands, hair, a loose scarf, rigid gear, and one asymmetric detail.
+- Inputs: a frozen, approved asset sheet and reference sheet. Each step also has a frozen input, so that a test can run one step alone.
+- Results of each run: scores, script numbers, renders, time, tokens.
+
+Shape experiments:
+
+| ID | Method | Template | Expectation |
+|---|---|---|---|
+| a | Idea of the user: the LLM places vertices as a point cloud. Each point becomes a sphere. Take the outer surface of the merged spheres, then fix and remesh | No | Risk: fingers, thin parts, and sharp edges merge |
+| b | Intersection of the front and side silhouettes | No | Cheap baseline |
+| c | Primitives, skin modifier, remesh | No | Near the current method |
+| d | MPFB fit | Yes | Quality reference |
+
+## Build order (guess)
+
+Each item can become one story in `saga/`.
+
+1. Test character sheet and tool setup.
+2. Render and check scripts, and `asset-reviewer`. Measurement comes before experiments.
+3. `asset-spec` and `asset-concept`. Freeze the reference sheet.
+4. Shape experiments.
+5. Steps 4 to 7, then steps 8 to 10.
+6. `asset-pipeline`, then `asset-template` for the first human.
+
+## Unverified assumptions
+
+- The proposed numbers and AAA criteria are correct for the first game.
+- StableGen and ComfyUI give sufficient quality and speed on the Mac of the user.
+- A Kimodo port runs on this Mac, and the license of its weights permits use in a game.
+- The licenses are as reported: Qwen-Image-Edit 2511, the tools of step 4, and MPFB (code GPL, bundled assets CC0, [source](https://static.makehumancommunity.org/about/license.html)).
+- At least one method without a template gives a usable character shape and topology.
+
+## Open questions
+
+- Does the user accept the AAA criteria and the pass score of 4?
+- How much memory does the Mac have? This decides the image model and the Kimodo port.
+- Do the CC0 assets in MPFB obey TE1-R1, or can only its body model be used?
