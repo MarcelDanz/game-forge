@@ -54,7 +54,8 @@ TE1-R11: Each tool runs on an Apple M1 Max with 32 GB of memory, without an NVID
 Reason: This is the Mac of the user.
 
 TE1-R12: Only one heavy tool runs at a time: ComfyUI, Blender, or Kimodo. (guess)
-Reason: The tools share the 32 GB of memory.
+Exception: In step 7, Blender and ComfyUI run together, with SDXL only and a small scene. Measure the memory in the tool setup.
+Reason: The tools share the 32 GB of memory. StableGen needs Blender and ComfyUI at the same time.
 
 ## AAA criteria (guess)
 
@@ -302,7 +303,7 @@ The scripts are in the skill folders, so that `install.sh` copies them:
 - Decision: Run ComfyUI locally. It is free, open source (GPL-3.0), and supports Apple Silicon. Use a smaller model, such as SDXL, for exploration (thumbnails, style tests). Use Qwen-Image-Edit 2511 (reported Apache 2.0) only for edits.
 - Settings for Qwen: a GGUF-quantized build and FP16, not BF16. The M1 has no native BF16. One report says that BF16 is about 7 times slower ([source](https://lilting.ch/en/articles/comfyui-qwen-mps-bf16-slowdown)).
 - Other options: Comfy Cloud and API partner nodes cost money. Qwen-Image 2.1 has a research license.
-- Result: Qwen edits are slow. One report for an M1 Max with 32 GB gives about 70 s for each step, with swap growth. Expect minutes for each image.
+- Result: Qwen edits are slow. One report for an M1 Max with 32 GB gives about 70 s for each step, with swap growth ([source](https://agihunt.info/en/p/1a2820feec237ad01e4033ea282)). Expect minutes for each image.
 
 ### D3: Kimodo through an Apple Silicon port (guess)
 
