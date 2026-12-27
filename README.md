@@ -25,10 +25,10 @@ Do the steps for your system. Then install the suite in your game project.
    uv tool update-shell
    ```
 
-2. Install Godot. If the `godot` command is not on your `PATH`, set `GODOT_BIN` to the Godot program:
+2. Install Godot as `/Applications/Godot.app`. The suite finds it there. For a different place, set `GODOT_BIN` to the Godot program:
 
    ```bash
-   export GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
+   export GODOT_BIN=/path/to/Godot.app/Contents/MacOS/Godot
    ```
 
 3. For 3D work, install Blender 5.1 or newer. Blender 4.x is too old for the MCP add-on. If Blender is not at `/Applications/Blender.app`, set `BLENDER_PATH`:

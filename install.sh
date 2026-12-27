@@ -115,6 +115,6 @@ fi
 for tool in jq gdformat gdlint uvx; do
   command -v "$tool" > /dev/null || echo "Warning: $tool is missing. See README.md."
 done
-[[ -n "${GODOT_BIN:-}" || -n "$(command -v godot || true)" ]] || echo "Warning: Godot is missing. Set GODOT_BIN. See README.md."
+[[ -n "${GODOT_BIN:-}" || -n "$(command -v godot || true)" || -x /Applications/Godot.app/Contents/MacOS/Godot ]] || echo "Warning: Godot is missing. Set GODOT_BIN. See README.md."
 
 echo "Done. Next: put gdUnit4 in addons/gdUnit4/, then commit all files on main: $target"

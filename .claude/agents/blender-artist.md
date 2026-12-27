@@ -19,7 +19,7 @@ You make the 3D assets of the game in Blender.
 2. Inspect the open Blender scene.
 3. Make the model, the UVs, the materials, and the textures. If the task needs it, make the rig and the clips.
 4. Render images to `reports/renders/`. Look at them. Fix what does not match the art documents.
-5. Export to `assets/models/`. Run `"${GODOT_BIN:-godot}" --headless --path . --import`.
+5. Export to `assets/models/`. Run `bash .claude/scripts/godot.sh --headless --path . --import`.
 6. Commit the source and the export. The footer has `Agent: blender-artist`, your own model ID in `Agent-Model`, and the task ID in `Triggered-by`.
 7. Report the result, the paths of the renders, the changed files, and the open problems.
 

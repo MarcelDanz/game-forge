@@ -21,7 +21,7 @@ fi
 # Godot must not import the reports.
 mkdir -p reports && touch reports/.gdignore
 
-export GODOT_BIN="${GODOT_BIN:-$(command -v godot)}"
+export GODOT_BIN="${GODOT_BIN:-$(command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot)}"
 
 [[ -x "$GODOT_BIN" ]] || { echo "Godot is missing. Set GODOT_BIN to the Godot program." >&2; exit 1; }
 [[ -f addons/gdUnit4/runtest.sh ]] || { echo "gdUnit4 is missing. Install it in addons/gdUnit4/." >&2; exit 1; }

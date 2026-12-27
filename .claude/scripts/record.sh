@@ -13,7 +13,7 @@ touch reports/.gdignore
 runner=()
 [[ "$(uname)" == Linux && -z "${DISPLAY:-}" ]] && command -v xvfb-run > /dev/null && runner=(xvfb-run -a)
 
-"${runner[@]}" "${GODOT_BIN:-godot}" --path . --write-movie reports/frames/frame.png --fixed-fps 10 --quit-after 100 "$1" 2>&1 | tee reports/record.log
+"${runner[@]}" bash .claude/scripts/godot.sh --path . --write-movie reports/frames/frame.png --fixed-fps 10 --quit-after 100 "$1" 2>&1 | tee reports/record.log
 status=${PIPESTATUS[0]}
 
 grep -qE 'SCRIPT ERROR|^ERROR:' reports/record.log && { echo "record: the scene has errors." >&2; exit 1; }
