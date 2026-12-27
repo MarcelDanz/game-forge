@@ -50,8 +50,11 @@ Reason: Agents are still weak at 3D spatial judgment ([source](https://arxiv.org
 TE1-R10: An asset passes only when each visual score is 4 or more, on a scale of 1 to 5. (guess)
 Reason: One weak area lowers the quality of the full asset.
 
-TE1-R11: Each tool runs on Apple Silicon without an NVIDIA GPU.
-Reason: The user has no NVIDIA GPU.
+TE1-R11: Each tool runs on an Apple M1 Max with 32 GB of memory, without an NVIDIA GPU.
+Reason: This is the Mac of the user.
+
+TE1-R12: Only one heavy tool runs at a time: ComfyUI, Blender, or Kimodo. (guess)
+Reason: The tools share the 32 GB of memory.
 
 ## AAA criteria (guess)
 
@@ -185,7 +188,7 @@ Bake from high to low with a cage in Cycles, one part at a time. Maps: normal, o
 
 - Use the Blender add-on [StableGen](https://github.com/sakalond/StableGen) with a ComfyUI server. AI projects images from several views and estimates the PBR maps.
 - Make wear and dirt from the baked maps.
-- Video memory: about 8 GB for SDXL, 16 GB or more for larger models.
+- Video memory: about 8 GB for SDXL, 16 GB or more for larger models. SDXL should fit on the Mac of the user.
 - NVIDIA is recommended. Mac support is less tested.
 
 ### 8 Rig
@@ -296,16 +299,17 @@ The scripts are in the skill folders, so that `install.sh` copies them:
 ### D2: ComfyUI runs locally (guess)
 
 - Context: Steps 2 and 7 need an image model.
-- Decision: Run ComfyUI locally. It is free, open source (GPL-3.0), and supports Apple Silicon. For image edits, use Qwen-Image-Edit 2511 (reported Apache 2.0).
+- Decision: Run ComfyUI locally. It is free, open source (GPL-3.0), and supports Apple Silicon. Use a smaller model, such as SDXL, for exploration (thumbnails, style tests). Use Qwen-Image-Edit 2511 (reported Apache 2.0) only for edits.
+- Settings for Qwen: a GGUF-quantized build and FP16, not BF16. The M1 has no native BF16. One report says that BF16 is about 7 times slower ([source](https://lilting.ch/en/articles/comfyui-qwen-mps-bf16-slowdown)).
 - Other options: Comfy Cloud and API partner nodes cost money. Qwen-Image 2.1 has a research license.
-- Result: The memory of the Mac limits the size of the model.
+- Result: Qwen edits are slow. One report for an M1 Max with 32 GB gives about 70 s for each step, with swap growth. Expect minutes for each image.
 
 ### D3: Kimodo through an Apple Silicon port (guess)
 
 - Context: The user has no NVIDIA GPU and asked for a replacement for the NVIDIA setup of Kimodo.
-- Decision: Test a community port: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx), [ch1ppyone/kimodo-mlx](https://github.com/ch1ppyone/kimodo-mlx), or [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos).
-- Other option: HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
-- Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. The memory need depends on the port: the resident MLX path suits 64 GB, not 16 GB.
+- Decision: Use a community port with a streaming or small text encoder. Test [ch1ppyone/kimodo-mlx](https://github.com/ch1ppyone/kimodo-mlx) first. It reports low peak memory with its Qwen encoder path on an M4 Max with 48 GB.
+- Other options: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx) and [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos). HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
+- Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. No port publishes a minimum for 32 GB. A resident text encoder is tight: that path suits 64 GB, not 16 GB. Measure the peak memory on the Mac of the user.
 
 ## Benchmark
 
@@ -340,13 +344,12 @@ Each item can become one story in `saga/`.
 ## Unverified assumptions
 
 - The proposed numbers and AAA criteria are correct for the first game.
-- StableGen and ComfyUI give sufficient quality and speed on the Mac of the user.
-- A Kimodo port runs on this Mac, and the license of its weights permits use in a game.
+- StableGen and ComfyUI give sufficient quality and speed on the M1 Max with 32 GB. The speed and memory numbers come from web reports, not from tests on this Mac.
+- A Kimodo port runs in 32 GB, and the license of its weights permits use in a game.
 - The licenses are as reported: Qwen-Image-Edit 2511, the tools of step 4, and MPFB (code GPL, bundled assets CC0, [source](https://static.makehumancommunity.org/about/license.html)).
 - At least one method without a template gives a usable character shape and topology.
 
 ## Open questions
 
 - Does the user accept the AAA criteria and the pass score of 4?
-- How much memory does the Mac have? This decides the image model and the Kimodo port.
 - Do the CC0 assets in MPFB obey TE1-R1, or can only its body model be used?
