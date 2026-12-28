@@ -4,7 +4,7 @@ Status: draft
 Serves: TE1
 Related: TE1, `claude/install.sh`
 
-This document is a plan. Only the move of the suite files (P1-1) is done.
+This document is a plan. Only P1-1 and P1-4 are done.
 `(guess)` marks a statement that the user did not give. On a heading, it applies to the full section, also to the sections below it.
 
 ## Goal
@@ -31,7 +31,7 @@ B1 to B5 are run IDs in this document. They are not the concept steps B1 to B8 o
 TE2-R1: Each run makes the character of the phase 1 document.
 Reason: Only results with the same target can be compared.
 
-TE2-R2: Only the result of a run that passes its review is kept and committed.
+TE2-R2: Only the result of a run that passes (TE2-R10) is kept and committed.
 Reason: A process that cannot make adequate quality is not worth keeping. The user then knows that it is not better.
 
 TE2-R3: The viewer runs locally in a browser. It shows a turntable 3D view, and the user can select a looped animation or a pose.
@@ -55,8 +55,8 @@ Reason: The reviewer is a part of the process that a run tests.
 TE2-R9: The suite contains no agent and no skill for the viewer.
 Reason: The viewer is a tool of this repository. Game projects do not need it.
 
-TE2-R10: From B2, a run passes on the scores of `asset-reviewer` alone. The user judges the stored result in the viewer. (guess)
-Reason: The run does not wait for the user at its end, and the comparison is the correct place for the judgment.
+TE2-R10: A run passes only when the reviewer scores are high enough (TE1-R10) and the user accepts the result in the viewer. For B1, the reviews of the current process replace the scores.
+Reason: The user decided this.
 
 TE2-R11: If B1 or B2 fails, stop and ask the user.
 Reason: Without B1 no baseline exists. Without B2 no frozen inputs exist.
@@ -99,11 +99,13 @@ The tables below use these names. "User" in the session column means work outsid
 | 4 | Copy the inputs of the run into the workspace. For an effort test, change the agent file there. Commit there on `main` | Suite |
 | 5 | Open an empty Blender scene. Start ComfyUI if the run uses it. Start the run session. Give it the run ID, the inputs, and the instruction below | User |
 | 6 | Run the process with the normal fix loops and attempts of `next-task`. Stop when all reviews pass, before `story.sh finish`. The workspace has no remote, so skip the push and the PR | Run |
-| 7 | If the run passed: copy the result from the story worktree to `benchmark/runs/<id>/`. Copy the files that are to be frozen to `benchmark/inputs/`. Write `run.json`, add the run to the index, and commit | Suite |
-| 8 | If the run did not pass after three attempts: store nothing and delete the tag. For B1 and B2, stop and ask the user | Suite |
-| 9 | Clean the workspace | Suite |
+| 7 | If all reviews passed: copy the result from the story worktree to `benchmark/runs/<id>/`, write `run.json`, and add the run to the index. Do not commit | Suite |
+| 8 | Look at the result in the viewer. Accept or reject it | User |
+| 9 | If the user accepts: copy the files that are to be frozen to `benchmark/inputs/`. Commit | Suite |
+| 10 | If the reviews failed three attempts or the user rejects: remove the run folder and its index entry, and delete the tag. For B1 and B2, stop and ask the user | Suite |
+| 11 | Clean the workspace | Suite |
 
-Each pipeline step saves its output in its own file (TE1-R15). All files thus still exist in step 7, before the clean-up. A failed result is not kept, also not its asset sheets and references.
+Each pipeline step saves its output in its own file (TE1-R15). All files thus still exist in step 9, before the clean-up. A failed result is not kept, also not its asset sheets and references.
 
 ### Clean state
 
@@ -192,7 +194,7 @@ A frozen folder does not change. A changed input gets a new folder.
 
 ## Phases (guess)
 
-In the owner column, "main session" is the main session of the named session.
+In the owner column, "main session" is the main session of the named session. "Store" a run means steps 7 to 11 of "Steps of a run", with the check by the user.
 
 ### Phase 1: Suite move and character document
 
@@ -205,7 +207,7 @@ The branch `docs/3d-asset-pipeline` is merged into `main` before P1-2 starts.
 | P1-1 | Done (commit `c7f138a`): move the suite files to `claude/` | Suite | Main session |
 | P1-2 | Add the Git LFS types for `benchmark/`. Commit | Suite | Main session |
 | P1-3 | Run `bash claude/install.sh benchmark/workspace` in the main checkout. Commit in the workspace on `main` | Suite | Main session |
-| P1-4 | Add `claudeMdExcludes` to `.claude/settings.json` in the root of this repository. See below. Commit | User | User |
+| P1-4 | Done (commit `8fc35bb`): add `claudeMdExcludes` to `.claude/settings.json` in the root of this repository. See below | User | User |
 | P1-5 | Test it: in a new suite session, read one file in `claude/` and one in `benchmark/workspace/`. No `Loaded` line shows an excluded file | Suite | Main session, user |
 | P1-6 | Write the design file: who the character is, what it does, animations, poses, props. Commit | Run | `game-designer` |
 | P1-7 | Write the art file: style, colors, materials, triangle budget, texture sizes, export format. Commit | Run | `art-director` |
@@ -242,7 +244,7 @@ The art file has this export format, so that each run gives the same files to th
 | Scale | 1 unit is 1 m |
 | Front | -Y in Blender, +Z in the GLB |
 
-User: merge the branch. Add the setting. Answer the questions of the agents. Accept the document.
+User: merge the branch. Answer the questions of the agents. Accept the document.
 
 Deliverables: the workspace and `benchmark/inputs/phase-1/`.
 
@@ -326,7 +328,7 @@ Goal: measure the effect of a clear input and a score.
 - `asset-pipeline` makes the asset sheet and the references in the asset task, in the story worktree.
 - Concept part A runs only in B2 and only in the character task, because the character is the first asset of the style. The props start at part B. The style difference between B1 and B2 is a part of the measured improvement.
 - Part A changes the art file, but not the budgets and not the export format.
-- The user decided that one agent gets `xhigh` in B2x. That this agent is `blender-artist` is a guess: it makes the 3D result.
+- The user decided that only `blender-artist` gets `xhigh` in B2x.
 - The user accepted that B2x uses the inputs of B2. Only the 3D creation and the validation run again.
 - The source of the mood board images is not relevant.
 - B1 did not see the references. Its score for the criterion "Concept" is thus only information. B1 stays stored with each score.
@@ -339,7 +341,7 @@ Done when:
 
 - The user approved the style guide, the asset sheets, and the reference sheets.
 - B2 passed and is stored. If B2 fails, the user decides.
-- B2x passed and is stored, or failed after three attempts.
+- B2x passed and is stored, or failed.
 - B1 has scores.
 - The viewer shows all stored runs.
 
@@ -372,7 +374,7 @@ Deliverables: 8 skills, the full `asset-pipeline`, `blender-animator`, `benchmar
 Done when:
 
 - Each step of TE1 has a skill, and `asset-pipeline` runs all steps.
-- B3 passed and is stored, or failed after three attempts.
+- B3 passed and is stored, or failed.
 - If B3 passed, each step output is frozen.
 
 ### Phase 5: Templates
@@ -403,7 +405,7 @@ Deliverables: `asset-template`, one human template, `benchmark/runs/B4/`, `bench
 Done when:
 
 - The user approved the template.
-- B4 and B5 each passed and are stored, or failed after three attempts.
+- B4 and B5 each passed and are stored, or failed.
 
 ### Phase 6: Experiments
 
