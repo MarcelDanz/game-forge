@@ -5,7 +5,6 @@ Serves: the suite itself (no design document exists)
 Related: `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md`, TE2 (roadmap)
 
 This document is a plan. Nothing in it is built or tested. The user accepted the decisions and the criteria. The document stays `draft` until the unverified assumptions are checked.
-The suite files move to `claude/` in phase 1 of TE2. The paths in this document are the paths after the move.
 
 ## Goal
 
@@ -20,7 +19,7 @@ The current results of `blender-artist` have low quality for these reasons:
 
 ## Requirements
 
-TE1-R1: AI makes each asset. The pipeline uses no asset library and no human artist.
+TE1-R1: AI makes each asset. The pipeline uses no asset library and no human artist. Exception: the user can overpaint a concept image by hand (D4).
 Reason: The user decided this.
 
 TE1-R2: The pipeline can use Blender add-ons and integrations. From MPFB, it uses only the body, the eyes, and the teeth.
@@ -38,7 +37,7 @@ Reason: The user reviews. AI does the work.
 TE1-R6: A check follows each step.
 Reason: An error in an early step makes all later steps worse.
 
-TE1-R7: The maker and the reviewer of a step are different agents. The reviewer uses written criteria.
+TE1-R7: The maker and the reviewer of a step are different agents. The reviewer uses the list of the step. A separate final list scores the finished asset.
 Reason: An agent that reviews its own work finds too few errors.
 
 TE1-R8: Each asset type can use a different solution for a step.
@@ -47,36 +46,42 @@ Reason: One method does not fit all shapes.
 TE1-R9: Scripts measure. Agents judge.
 Reason: Agents are still weak at 3D spatial judgment ([source](https://arxiv.org/pdf/2610.23986)).
 
-TE1-R10: An asset passes only when each visual score is 4 or more, on a scale of 1 to 5.
+TE1-R10: An asset passes only when each score of the final list is 4 or more, on a scale of 1 to 5, and each number is in its limit. The same rule applies to a step and its list.
 Reason: One weak area lowers the quality of the full asset.
 
 TE1-R11: Each tool runs on an Apple M1 Max with 32 GB of memory, without an NVIDIA GPU.
 Reason: This is the Mac of the user.
 
 TE1-R12: Only one heavy tool runs at a time: ComfyUI, Blender, or Kimodo.
-Exception: In step 7, Blender and ComfyUI run together, with SDXL only and a small scene. Measure the memory in the tool setup.
+Exception: In step 7, Blender and ComfyUI run together, with SDXL only and a small scene.
 Reason: The tools share the 32 GB of memory. StableGen needs Blender and ComfyUI at the same time.
 
-TE1-R13: The design documents of a game project override the AAA criteria and the pass score.
+TE1-R13: The design documents of a game project override the final list and the pass score.
 Reason: Each style has different needs. A heavily stylized style can need only 512 px textures and still a very high mesh topology.
 
-## AAA criteria
+## AAA criteria: the final list
 
-These criteria are defaults. They are not an industry standard. See TE1-R13.
+These criteria are defaults. They are not an industry standard. See TE1-R13. `asset-review` uses this list in step 11. Use only the lines that apply: a rigid prop has no face, no deformation, and no motion.
 
-| Criterion | Target |
-|---|---|
-| Form | Good silhouette and form |
-| Surface | Visible surface detail |
-| Materials | PBR textures with wear and a clear difference between materials |
-| Texel density | Even, mostly 2K to 4K textures |
-| Mesh | Clean topology and UVs, in budget, with LODs |
-| Deformation | Correct in motion |
-| Concept | The model matches the concept |
+| Criterion | Target | Check |
+|---|---|---|
+| Silhouette | Good silhouette and form | Score, silhouette overlap |
+| Proportions | Match the asset sheet and the references | Score |
+| Face | Clear and correct, also in motion | Score |
+| Surface | Visible surface detail | Score |
+| Materials | PBR textures with wear and a clear difference between materials | Score |
+| Deformation | No clipping and no volume loss in the test poses | Score, numbers |
+| Motion | Correct weight and timing, no foot slide | Score, numbers |
+| Style | Obeys the style guide | Score |
+| Concept | Matches the references | Score |
+| Texel density | Even. Mostly 2K to 4K textures | Numbers |
+| Mesh | Clean topology and UVs, correct weights, in budget, with LODs | Numbers |
 
 Hard-surface assets made by code can possibly come near this level. Organic assets are the main risk.
 
 ## Process
+
+A check follows each step. The list of a step is in the skill of that step. The details are in "Step lists".
 
 | Step | Input | Output | Skill | Agent |
 |---|---|---|---|---|
@@ -92,18 +97,37 @@ Hard-surface assets made by code can possibly come near this level. Organic asse
 | 10 Godot integration | Model and clips | Scene with materials, collision, LODs | `asset-godot` | `godot-dev` |
 | 11 Acceptance | Scene | Pass, or return to a named step | `asset-review` | `asset-reviewer` |
 
+### Step lists
+
+| Step | First version of the list |
+|---|---|
+| 1 Specification | Each field has a value. Each must-have item has a reason. The budgets are equal to the art document |
+| 2 Concept | The gates of parts A and B |
+| 3 Shape | Silhouette overlap, proportions, all must-have parts, surface detail |
+| 4 Game mesh | Triangle budget, silhouette equal to the high model, clean mesh, edge loops at the joints |
+| 5 UV | Overlap, stretch, texel density, island margin |
+| 6 Bake | No visible errors. The low mesh with maps looks like the high model |
+| 7 Texture and material | Match to the references, difference between materials, wear, no visible seams |
+| 8 Rig | Weights for each vertex, clipping and volume loss in the pose test |
+| 9 Animation | All clips exist. Foot slide, loop seam, clipping, timing |
+| 10 Godot integration | Import without errors. Materials, clips, loop flags, collision, and LODs are correct |
+
 ## Step details
 
 ### 1 Specification
 
 Each asset has one text file. The top part is machine-readable. Prose follows: function, story, must-have items, and acceptance criteria.
 
+- The sheet is `lore/art/assets/<id>.md`. It is the only place for the data of an asset. `lore/art/assets.md` stays as the index: ID, link, and status.
+- The art document is the source of the budgets. The sheet copies the values.
+- `template` is empty by default. The setting of a run can override it.
+
 ```yaml
 id: CH-001
 name: <name>
 class: character
 role: <role>
-template: <optional>
+template:                 # optional
 height_m: 1.72
 camera_distance_m: [2, 6]
 budget:
@@ -124,7 +148,7 @@ status: draft
 
 Source: [the brainstorm of the user](https://claude.ai/artifact/GGCx1JEpmmUQ4KQHhMLcU7).
 
-Part A, one time for each game:
+Part A runs one time for each style, for the first asset. It improves the existing art direction and makes a tested style guide from it. All later assets that fit this style guide use it and start at part B.
 
 | Step | Work | Gate |
 |---|---|---|
@@ -194,7 +218,8 @@ Bake from high to low with a cage in Cycles, one part at a time. Maps: normal, o
 - Use the Blender add-on [StableGen](https://github.com/sakalond/StableGen) with a ComfyUI server. AI projects images from several views and estimates the PBR maps.
 - Make wear and dirt from the baked maps.
 - Video memory: about 8 GB for SDXL, 16 GB or more for larger models. SDXL should fit on the Mac of the user.
-- NVIDIA is recommended. Mac support is less tested.
+- StableGen lists macOS on Apple Silicon as supported. It prefers an NVIDIA GPU.
+- StableGen has the license GPL-3.0. The models and nodes in ComfyUI have their own licenses.
 
 ### 8 Rig
 
@@ -229,8 +254,8 @@ For each clip: make several candidates, retarget, lock the feet, close the loop,
 
 | Check | Content |
 |---|---|
-| Numbers | Triangles, materials, texture size, weights, UV overlap, silhouette match, foot slide |
-| Visual | Fixed cameras beside the references. Scores of 1 to 5 for silhouette, proportions, face, materials, deformation, motion, style |
+| Numbers | The number checks of the final list, by script |
+| Visual | Fixed cameras beside the references. Scores of 1 to 5 of the final list |
 | In game | Turntable, all clips, gameplay distance, frame time |
 
 Calibrate the reviewer with good and bad examples. A failure names the step to return to.
@@ -244,7 +269,7 @@ The main session runs the pipeline, because subagents cannot start subagents.
 | Agent | State | Work |
 |---|---|---|
 | `art-director` | Exists | Step 1, A1 to A4 |
-| `concept-artist` | New | Step 2, part B |
+| `concept-artist` | New | Step 2, part B. It needs Blender for the volume check |
 | `blender-artist` | Change | Steps 3 to 7 |
 | `blender-animator` | New | Steps 8 and 9 |
 | `godot-dev` | Exists | Step 10 |
@@ -257,10 +282,10 @@ The suite needs 13 skills: the 11 skills in "Process" and these two:
 
 | Skill | Work |
 |---|---|
-| `asset-pipeline` | Runs the steps, the gates, and the returns |
+| `asset-pipeline` | Runs the steps, the gates, and the returns. It starts with the steps that exist and grows with each new step |
 | `asset-template` | Makes a template from an approved asset. The guided mode stops after each step for a user review and records the direction in the skill of that step |
 
-`asset-shape` holds several methods. `asset-review` holds the score list and the gates.
+`asset-shape` holds several methods. `asset-review` holds the final list and the rules for scores. Each step skill holds its own list.
 
 ### Scripts
 
@@ -287,7 +312,9 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 
 | File | Change |
 |---|---|
-| `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md` | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the asset sheet |
+| `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md` | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the art document, and the asset sheet copies them |
+| `claude/conventions/3d-model-conventions.md` | Change the bone names to the Godot humanoid names |
+| `claude/agents/art-director.md` | Change the texture examples (256, 512, 1024). Make `assets.md` the index of the asset sheets |
 | `claude/install.sh`, `README.md` | Add the setup of the add-ons and ComfyUI |
 | `claude/settings.json` | The user allows the new MCP server |
 
@@ -304,16 +331,17 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 
 - Context: Steps 2 and 7 need an image model.
 - Decision: Run ComfyUI locally. It is free, open source (GPL-3.0), and supports Apple Silicon. Use a smaller model, such as SDXL, for exploration (thumbnails, style tests). Use Qwen-Image-Edit 2511 (reported Apache 2.0) only for edits.
-- Settings for Qwen: a GGUF-quantized build and FP16, not BF16. The M1 has no native BF16. One report says that BF16 is about 7 times slower ([source](https://lilting.ch/en/articles/comfyui-qwen-mps-bf16-slowdown)).
+- Settings for Qwen: use FP16 with `--fp16-vae --fp16-unet`, not BF16. The M1 has no BF16 hardware. On an M1 Max with 64 GB, one image slowed from about 80 s to almost 10 minutes when ComfyUI changed to BF16 ([source](https://lilting.ch/en/articles/comfyui-qwen-mps-bf16-slowdown)).
+- Size: that report used a split model of 38 GB, which is larger than 32 GB. Its smaller GGUF build (Q8, 20 GB) gave blurry images. The correct build for 32 GB is thus not known.
 - Other options: Comfy Cloud and API partner nodes cost money. Qwen-Image 2.1 has a research license.
-- Result: Qwen edits are slow. One report for an M1 Max with 32 GB gives about 70 s for each step, with swap growth ([source](https://agihunt.info/en/p/1a2820feec237ad01e4033ea282)). Expect minutes for each image.
+- Result: Qwen edits are slow. With FP16, the report gives about 38 s for each step and about 2.5 minutes for 4 steps, with 64 GB. No checked number exists for 32 GB.
 
 ### D3: Kimodo through an Apple Silicon port
 
 - Context: The user has no NVIDIA GPU and asked for a replacement for the NVIDIA setup of Kimodo.
 - Decision: Use a community port with a streaming or small text encoder. Test [ch1ppyone/kimodo-mlx](https://github.com/ch1ppyone/kimodo-mlx) first. It reports low peak memory with its Qwen encoder path on an M4 Max with 48 GB.
 - Other options: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx) and [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos). HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
-- Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. No port publishes a minimum for 32 GB. A resident text encoder is tight: that path suits 64 GB, not 16 GB. Measure the peak memory on the Mac of the user.
+- Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. No port publishes a minimum for 32 GB. A resident text encoder is tight: that path suits 64 GB, not 16 GB. The benchmark shows if a port runs on the Mac of the user.
 
 ### D4: Overpaint with local ComfyUI
 
@@ -346,7 +374,7 @@ See TE2.
 ## Unverified assumptions
 
 - The numbers in this document fit a real character. No number is tested.
-- StableGen and ComfyUI give sufficient quality and speed on the M1 Max with 32 GB. The speed and memory numbers come from web reports, not from tests on this Mac.
+- StableGen and ComfyUI give sufficient quality and speed on the M1 Max with 32 GB, and a Qwen-Image-Edit build fits. The numbers come from web reports. The benchmark checks this.
 - A Kimodo port runs in 32 GB, and the license of its weights permits use in a game.
 - The licenses are as reported: Qwen-Image-Edit 2511, the tools of step 4, and MPFB (code GPL, bundled assets CC0, [source](https://static.makehumancommunity.org/about/license.html)).
 - At least one method without a template gives a usable character shape and topology.
