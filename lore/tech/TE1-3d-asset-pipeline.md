@@ -26,12 +26,12 @@ TE1-R2: The pipeline can use Blender add-ons and integrations. From MPFB, it use
 Reason: The user permits them. Skin, hair, and clothing come from our process.
 
 TE1-R3: Each process step works without a template.
-Reason: Templates are products of the process. They do not exist at the start.
+Reason: Templates are products of the process, also when they use an MPFB base. They do not exist at the start.
 
 TE1-R4: Each process step is one skill.
 Reason: The suite can then improve each step alone. Fine tuning for each asset class comes later.
 
-TE1-R5: The user gives the final approval of each asset.
+TE1-R5: The user gives the final approval of each asset in a game project. TE2 has a different rule for benchmark runs.
 Reason: The user reviews. AI does the work.
 
 TE1-R6: A check follows each step.
@@ -58,6 +58,12 @@ Reason: The tools share the 32 GB of memory. StableGen needs Blender and ComfyUI
 
 TE1-R13: The design documents of a game project override the final list and the pass score.
 Reason: Each style has different needs. A heavily stylized style can need only 512 px textures and still a very high mesh topology.
+
+TE1-R14: One asset is one task in `saga/`. The task runs the full `asset-pipeline`.
+Reason: The order and the returns between the steps are then in one place.
+
+TE1-R15: Each step saves its output in its own file. No step overwrites the output of an earlier step.
+Reason: All outputs still exist at the end, so that they can be frozen or used again.
 
 ## AAA criteria: the final list
 
@@ -118,12 +124,14 @@ A check follows each step. The list of a step is in the skill of that step. The 
 
 Each asset has one text file. The top part is machine-readable. Prose follows: function, story, must-have items, and acceptance criteria.
 
-- The sheet is `lore/art/assets/<id>.md`. It is the only place for the data of an asset. `lore/art/assets.md` stays as the index: ID, link, and status.
+- The sheet is `lore/art/assets/<id>.md`. It is the only place for the data of an asset, also for its status. `lore/art/assets.md` stays as the index: ID, name, and link.
+- The ID has the format that `art-director` uses today, for example `AR5-A1`.
+- `status` is `draft`, a step and its state such as `5 in progress` or `5 passed`, or `done`. An interrupted session continues from it.
 - The art document is the source of the budgets. The sheet copies the values.
 - `template` is empty by default. The setting of a run can override it.
 
 ```yaml
-id: CH-001
+id: AR5-A1
 name: <name>
 class: character
 role: <role>
@@ -148,7 +156,7 @@ status: draft
 
 Source: [the brainstorm of the user](https://claude.ai/artifact/GGCx1JEpmmUQ4KQHhMLcU7).
 
-Part A runs one time for each style, for the first asset. It improves the existing art direction and makes a tested style guide from it. All later assets that fit this style guide use it and start at part B.
+Part A runs one time for each style, for the first asset. It improves the existing art direction and makes a tested style guide from it. It changes the art document, but not the budgets and not the export format. All later assets that fit this style guide use it and start at part B.
 
 | Step | Work | Gate |
 |---|---|---|
@@ -170,6 +178,7 @@ Part B, for each important asset:
 | B7 Final concept | Three-quarter view | No design question is open |
 | B8 Reference sheet | Flat light, plain background, no perspective, one baseline, scale, materials, close-ups. Overlay check at 50% on the B5 renders | An agent with a clean context can describe the back, the inside, and the size |
 
+- The images and the blockout are in `lore/art/assets/<id>/`.
 - Always continue from the approved image of the last gate.
 - Check the licenses of the inputs. Do not use the name of a living artist as a style.
 - Make small corrections by overpaint. See D4.
@@ -215,7 +224,7 @@ Bake from high to low with a cage in Cycles, one part at a time. Maps: normal, o
 
 ### 7 Texture and material
 
-- Use the Blender add-on [StableGen](https://github.com/sakalond/StableGen) with a ComfyUI server. AI projects images from several views and estimates the PBR maps.
+- Use the Blender add-on [StableGen](https://github.com/sakalond/StableGen) with the same ComfyUI server as step 2. AI projects images from several views and estimates the PBR maps.
 - Make wear and dirt from the baked maps.
 - Video memory: about 8 GB for SDXL, 16 GB or more for larger models. SDXL should fit on the Mac of the user.
 - StableGen lists macOS on Apple Silicon as supported. It prefers an NVIDIA GPU.
@@ -262,19 +271,32 @@ Calibrate the reviewer with good and bad examples. A failure names the step to r
 
 ## Suite parts
 
-The main session runs the pipeline, because subagents cannot start subagents.
+### One task for one asset
+
+A task has one owner, and a subagent cannot start subagents. The main session thus runs `asset-pipeline` in the task:
+
+1. The task has `Owner: asset-pipeline` and `Reviewer: asset-reviewer`.
+2. The main session starts the agent of the step. The agent saves and commits the output of the step.
+3. The main session starts `asset-reviewer` with the list of the step.
+4. If the step passes, the next step starts. If not, a new agent repeats the step, or the pipeline returns to the earlier step that the reviewer names. The limit of three fix loops applies to each step.
+5. The main session sets `status` in the asset sheet with a script that also commits it, as `task.sh` does for `saga/`.
+6. Step 11 is the review of the task.
+
+The outputs of steps 3 to 9 are `blender/<asset name>/<step number>_<step>.blend`, for example `blender/player/05_uv.blend`.
 
 ### Agents
 
-| Agent | State | Work |
-|---|---|---|
-| `art-director` | Exists | Step 1, A1 to A4 |
-| `concept-artist` | New | Step 2, part B. It needs Blender for the volume check |
-| `blender-artist` | Change | Steps 3 to 7 |
-| `blender-animator` | New | Steps 8 and 9 |
-| `godot-dev` | Exists | Step 10 |
-| `asset-reviewer` | New | All gates and step 11. Changes no file |
-| `tester` | Exists | Check in the game |
+| Agent | State | Work | New skills | New MCP tools |
+|---|---|---|---|---|
+| `art-director` | Change | Step 1, A1 to A4 | `asset-spec`, `asset-concept` | ComfyUI |
+| `concept-artist` | New. It owns `lore/art/assets/<id>/` | Step 2, part B | `asset-concept` | ComfyUI, Blender |
+| `blender-artist` | Change | Steps 3 to 7 | `asset-shape`, `asset-mesh`, `asset-uv`, `asset-bake`, `asset-texture`, `asset-template` | None. It has Blender |
+| `blender-animator` | New. It owns the files of steps 8 and 9 | Steps 8 and 9 | `asset-rig`, `asset-animate`, `asset-template` | Blender |
+| `godot-dev` | Change | Step 10 | `asset-godot` | None |
+| `asset-reviewer` | New | All gates and step 11. It changes no project file and writes only renders to `reports/`, as `tester` does | `asset-review`. It reads the list in the skill of the step | None. Its scripts run Blender in the background |
+| `tester` | Exists | Check in the game | None | None |
+
+Each new agent file has `effort: medium`, as all agent files have.
 
 ### Skills
 
@@ -282,8 +304,8 @@ The suite needs 13 skills: the 11 skills in "Process" and these two:
 
 | Skill | Work |
 |---|---|
-| `asset-pipeline` | Runs the steps, the gates, and the returns. It starts with the steps that exist and grows with each new step |
-| `asset-template` | Makes a template from an approved asset. The guided mode stops after each step for a user review and records the direction in the skill of that step |
+| `asset-pipeline` | Used by the main session. Runs the steps, the gates, and the returns. It starts with the steps that exist and grows with each new step |
+| `asset-template` | Makes a template from an approved asset or from an MPFB base. The guided mode stops after each step for a user review and records the direction in the skill of that step |
 
 `asset-shape` holds several methods. `asset-review` holds the final list and the rules for scores. Each step skill holds its own list.
 
@@ -313,9 +335,16 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 | File | Change |
 |---|---|
 | `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md` | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the art document, and the asset sheet copies them |
-| `claude/conventions/3d-model-conventions.md` | Change the bone names to the Godot humanoid names |
-| `claude/agents/art-director.md` | Change the texture examples (256, 512, 1024). Make `assets.md` the index of the asset sheets |
+| `claude/conventions/3d-model-conventions.md` | Change the bone names in rule 9 to the Godot humanoid names |
+| `claude/conventions/blender-conventions.md` | Change rule 4: one asset has one `.blend` file for each step |
+| `claude/agents/art-director.md` | Change the texture examples (256, 512, 1024). Make `assets.md` the index of the asset sheets. Reference images can come from any source |
+| `claude/agents/blender-artist.md`, `claude/agents/godot-dev.md` | Add the skills of the table "Agents". `blender-artist` reads the asset sheet and the references |
+| `claude/skills/write-requirements-doc/SKILL.md` | Reference images can come from any source |
+| `claude/skills/plan-story/SKILL.md` | One asset is one task. Permit `asset-pipeline` as the owner, with the reviewer `asset-reviewer` |
+| `claude/skills/next-task/SKILL.md` | For the owner `asset-pipeline`, the main session runs this skill and starts no owner agent |
+| `claude/rules/orchestration-conventions.md` | Add this exception for asset tasks. The asset sheets and concept images are made in the story worktree, not on `main` |
 | `claude/install.sh`, `README.md` | Add the setup of the add-ons and ComfyUI |
+| `claude/.mcp.json` | Add the ComfyUI MCP server |
 | `claude/settings.json` | The user allows the new MCP server |
 
 ## Decisions
@@ -323,7 +352,7 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 ### D1: No template is the default
 
 - Context: A template raises the quality of assets in its category, but none exists.
-- Decision (user): The process works without templates. Later, it makes templates for a handful of common shapes. During this work, the user reviews in more detail and gives direction.
+- Decision (user): The process works without templates. Later, it makes templates from approved assets or from an MPFB base, for a handful of common shapes. During this work, the user reviews in more detail and gives direction.
 - Other option: Require a template for each asset.
 - Result: The hard problems of steps 3 and 4 stay in scope. The human template can use MPFB.
 
@@ -373,6 +402,7 @@ See TE2.
 
 ## Unverified assumptions
 
+- An agent can control StableGen by script.
 - The numbers in this document fit a real character. No number is tested.
 - StableGen and ComfyUI give sufficient quality and speed on the M1 Max with 32 GB, and a Qwen-Image-Edit build fits. The numbers come from web reports. The benchmark checks this.
 - A Kimodo port runs in 32 GB, and the license of its weights permits use in a game.
