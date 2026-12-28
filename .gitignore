@@ -10,3 +10,6 @@ reports/
 .claude/settings.local.json
 .claude/suite-backup/
 .claude/worktrees/
+/benchmark/*
+!/benchmark/inputs/
+!/benchmark/runs/

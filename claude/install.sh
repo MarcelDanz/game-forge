@@ -1,15 +1,15 @@
 #!/bin/bash
 # Install or update the Claude suite in a game project folder.
-# Usage: bash install.sh <project folder> [--dry-run]
+# Usage: bash claude/install.sh <project folder> [--dry-run]
 #
-# .claude/, CLAUDE.md, and .mcp.json become copies of the suite. The script overwrites them and
-# removes all other files in .claude/. It keeps worktrees/, agent-memory*/, and settings.local.json.
+# The files next to this script go to .claude/ of the project. CLAUDE.md and .mcp.json go to the
+# project folder. The script overwrites them and removes all other files in .claude/. It keeps worktrees/, agent-memory*/, and settings.local.json.
 # It saves no copy: commit the project before you run it.
 # --dry-run shows what would change and writes nothing.
 
 set -euo pipefail
 
-usage() { echo "Usage: bash install.sh <project folder> [--dry-run]" >&2; exit 1; }
+usage() { echo "Usage: bash claude/install.sh <project folder> [--dry-run]" >&2; exit 1; }
 
 target="" dry=""
 for arg in "$@"; do
@@ -26,14 +26,16 @@ source_dir="$(cd "$(dirname "$0")" && pwd -P)"
 git -C "$source_dir" rev-parse --git-dir > /dev/null 2>&1 ||
   { echo "No suite files found. Run the script from a Git clone of the suite." >&2; exit 1; }
 [[ ! -d $target ]] || target="$(cd "$target" && pwd -P)"
+[[ $target == /* ]] || target=$PWD/$target # a dry run does not create the folder
 [[ $target != / && $target != "$(cd ~ && pwd -P)" ]] ||
   { echo "Give a project folder, not your home folder or /." >&2; exit 1; }
-[[ $target != "$source_dir" && $target != "$source_dir"/* ]] ||
-  { echo "The project folder must not be in the suite folder." >&2; exit 1; }
+repo="$(dirname "$source_dir")"
+[[ $target != "$repo" && ($target != "$repo"/* || $target == "$repo"/benchmark/*) ]] ||
+  { echo "In the suite repository, only folders in benchmark/ are permitted." >&2; exit 1; }
 
 # An empty list would remove every installed file, so stop.
-files="$(git -C "$source_dir" ls-files --cached -- .claude CLAUDE.md .mcp.json |
-  grep -vxF -e .claude/settings.local.json | sort -u)"
+files="$(git -C "$source_dir" ls-files --cached -- . | grep -vxF -e install.sh -e settings.local.json |
+  sed -e '/^CLAUDE\.md$/b' -e '/^\.mcp\.json$/b' -e 's|^|.claude/|' | sort -u)"
 [[ -n $files ]] || { echo "No suite files found. Run the script from a Git clone of the suite." >&2; exit 1; }
 
 has_link() { # has_link <relative path>: true if a part of the path is a symlink
@@ -49,16 +51,17 @@ has_link() { # has_link <relative path>: true if a part of the path is a symlink
 put() { # put <relative path>
   [[ -n $dry ]] && return
   mkdir -p "$(dirname "$target/$1")"
-  cp "$source_dir/$1" "$target/$1"
+  cp "$source_dir/${1#.claude/}" "$target/$1"
 }
 
 while IFS= read -r file; do
-  [[ -f $source_dir/$file ]] || continue
+  source=$source_dir/${file#.claude/}
+  [[ -f $source ]] || continue
   if has_link "$file"; then
     echo "Kept (symlink): $file"
   elif [[ ! -e $target/$file ]]; then
     put "$file"; echo "Added: $file"
-  elif ! cmp -s "$source_dir/$file" "$target/$file"; then
+  elif ! cmp -s "$source" "$target/$file"; then
     put "$file"; echo "Updated: $file"
   fi
 done <<< "$files"
@@ -94,7 +97,12 @@ mkdir -p "$target/lore" "$target/reports"
 touch "$target/lore/.gdignore" "$target/reports/.gdignore"
 
 cd "$target"
-git rev-parse --is-inside-work-tree > /dev/null 2>&1 || git init -q -b main
+# A project in benchmark/ gets its own repository.
+if [[ $target == "$repo"/* ]]; then
+  [[ -e .git ]] || git init -q -b main
+else
+  git rev-parse --is-inside-work-tree > /dev/null 2>&1 || git init -q -b main
+fi
 [[ $(git rev-parse --show-toplevel) == "$target" ]] ||
   echo "Warning: the project folder is inside another Git repository. Suite commits go there."
 

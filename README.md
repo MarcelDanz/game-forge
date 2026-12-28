@@ -70,14 +70,14 @@ Do the steps for your system. Then install the suite in your game project.
 ### Install the suite in a game project
 
 1. Clone this repository.
-2. Run the install script with the folder of your game project. Use `--dry-run` first to see the changes. The script creates the folder when it does not exist. It copies `.claude/`, `CLAUDE.md`, and `.mcp.json`, adds the ignore lines, starts Git, and sets up Git LFS:
+2. Run the install script with the folder of your game project. Use `--dry-run` first to see the changes. The script creates the folder when it does not exist. It copies the files in `claude/` to `.claude/` of the project, and `CLAUDE.md` and `.mcp.json` to the project folder. It adds the ignore lines, starts Git, and sets up Git LFS:
 
    ```bash
-   bash install.sh ~/games/my-game --dry-run
+   bash claude/install.sh ~/games/my-game --dry-run
    ```
 
    ```bash
-   bash install.sh ~/games/my-game
+   bash claude/install.sh ~/games/my-game
    ```
 
 3. Install the gdUnit4 addon, version `v6.2.3` (`github.com/godot-gdunit-labs/gdUnit4`), in `addons/gdUnit4/` of the project. The tests use it. Do this before the project setup story.
@@ -118,8 +118,10 @@ The art director and the game designer list the reference images that they need 
 
 ## Folders
 
-- `.claude/rules/`: short rules that load in every session.
-- `.claude/conventions/`: longer conventions. An agent or skill reads them on request.
-- `.claude/skills/`, `.claude/agents/`, `.claude/hooks/`: the suite.
+- `claude/`: the suite source. In a game project, these files are in `.claude/`.
+- `claude/rules/`: short rules that load in every session.
+- `claude/conventions/`: longer conventions. An agent or skill reads them on request.
+- `claude/skills/`, `claude/agents/`, `claude/hooks/`: the suite.
+- `benchmark/`: benchmark inputs and results. Git ignores all other folders in it.
 - `lore/`: design documents and requirements documents.
 - `saga/`: task lists for user stories.
