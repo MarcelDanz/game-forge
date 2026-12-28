@@ -2,9 +2,10 @@
 
 Status: draft
 Serves: the suite itself (no design document exists)
-Related: `.claude/conventions/blender-conventions.md`, `.claude/conventions/3d-model-conventions.md`, TE2 (roadmap)
+Related: `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md`, TE2 (roadmap)
 
 This document is a plan. Nothing in it is built or tested. The user accepted the decisions and the criteria. The document stays `draft` until the unverified assumptions are checked.
+The suite files move to `claude/` in phase 1 of TE2. The paths in this document are the paths after the move.
 
 ## Goal
 
@@ -128,7 +129,7 @@ Part A, one time for each game:
 | Step | Work | Gate |
 |---|---|---|
 | A1 Art direction | One page: mood, world, camera, detail level, "never" list | An agent with a clean context describes the same game |
-| A2 Mood board | 12 to 20 images with reasons. Groups: shape, material, light, never | No images disagree |
+| A2 Mood board | 12 to 20 images from any source, with reasons. Groups: shape, material, light, never | No images disagree |
 | A3 Style tests | The same scene in 3 to 5 styles. Keep 3 to 5 style anchors | A tower, a character, and a prop look like one game |
 | A4 Style guide | Rules that a person can check, and an AI style block | 5 new subjects obey it |
 
@@ -248,24 +249,22 @@ The main session runs the pipeline, because subagents cannot start subagents.
 | `blender-animator` | New | Steps 8 and 9 |
 | `godot-dev` | Exists | Step 10 |
 | `asset-reviewer` | New | All gates and step 11. Changes no file |
-| `tool-dev` | New | The web viewer and its scripts |
 | `tester` | Exists | Check in the game |
 
 ### Skills
 
-The suite needs 14 skills: the 11 skills in "Process" and these three:
+The suite needs 13 skills: the 11 skills in "Process" and these two:
 
 | Skill | Work |
 |---|---|
 | `asset-pipeline` | Runs the steps, the gates, and the returns |
 | `asset-template` | Makes a template from an approved asset. The guided mode stops after each step for a user review and records the direction in the skill of that step |
-| `asset-viewer` | Shows and compares the results in a local web page. See TE2 |
 
 `asset-shape` holds several methods. `asset-review` holds the score list and the gates.
 
 ### Scripts
 
-The scripts are in the skill folders, so that `install.sh` copies them:
+The scripts are in the skill folders, so that `claude/install.sh` copies them:
 
 - Render fixed views and contact sheets.
 - Make overlays and a silhouette score.
@@ -288,9 +287,9 @@ The scripts are in the skill folders, so that `install.sh` copies them:
 
 | File | Change |
 |---|---|
-| Blender and 3D model conventions | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the asset sheet |
-| `install.sh`, `README` | Add the setup of the add-ons and ComfyUI |
-| `.claude/settings.json` | The user must allow the new MCP server. Agents cannot edit this file |
+| `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md` | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the asset sheet |
+| `claude/install.sh`, `README.md` | Add the setup of the add-ons and ComfyUI |
+| `claude/settings.json` | The user allows the new MCP server |
 
 ## Decisions
 
@@ -316,15 +315,16 @@ The scripts are in the skill folders, so that `install.sh` copies them:
 - Other options: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx) and [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos). HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
 - Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. No port publishes a minimum for 32 GB. A resident text encoder is tight: that path suits 64 GB, not 16 GB. Measure the peak memory on the Mac of the user.
 
-### D4: Overpaint with ComfyUI
+### D4: Overpaint with local ComfyUI
 
-- Context: A concept image can need small corrections.
-- Decision (user): Overpaint with ComfyUI or ChatGPT. Do not use the Krita MCP.
-- Result: ComfyUI is the default. Rule 2 in `.claude/rules/security-conventions.md` forbids sending project content to a website. ChatGPT thus needs a rule change by the user, or the user does this step by hand.
+- Context: A concept image can need small corrections. The goal is the best result for a small budget.
+- Decision (user): Local ComfyUI is the normal path. This is a preference: other tools are also permitted. The Krita MCP is not in the plan for now.
+- Other option: ChatGPT. Phase 6 of TE2 tests it. The user does the overpaint there by hand, so that no agent sends project content to a website.
+- Result: The security rules do not change.
 
 ## Benchmark
 
-The benchmark is a game project in a separate repository. It cannot be in this repository, because `install.sh` refuses a target in the suite folder. TE2 describes the runs, the frozen inputs, and the stored results.
+The benchmark is in the folder `benchmark/` of this repository. TE2 describes the runs, the frozen inputs, and the stored results.
 
 The subject is one human that tests the face, hands, hair, a loose cloth, rigid gear, and one asymmetric detail.
 
@@ -350,7 +350,3 @@ See TE2.
 - A Kimodo port runs in 32 GB, and the license of its weights permits use in a game.
 - The licenses are as reported: Qwen-Image-Edit 2511, the tools of step 4, and MPFB (code GPL, bundled assets CC0, [source](https://static.makehumancommunity.org/about/license.html)).
 - At least one method without a template gives a usable character shape and topology.
-
-## Open questions
-
-- Can the pipeline use ChatGPT for overpaint (D4)? Options: ComfyUI only (recommended), a manual step by the user, or a change of the security rule.
