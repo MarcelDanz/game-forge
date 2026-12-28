@@ -73,6 +73,7 @@ Reason: Without B1 no baseline exists. Without B2 no frozen inputs exist.
 | All else in `benchmark/` | Temporary files | No |
 
 - The workspace has its own repository, because the suite needs a repository root with `project.godot` for its branches, commits, and hooks. `install.sh` makes this repository.
+- The workspace never commits the suite files (`.claude/`, `CLAUDE.md`, `.mcp.json`). They are in `.git/info/exclude`. Each run gets a fresh install, because the suite changes.
 - The workspace is in the main checkout of this repository, not in a worktree.
 - `viewer/` is outside `benchmark/`, because all else in `benchmark/` is ignored.
 - The main session can edit the suite files in this repository. The rules for game projects apply only in the workspace.
@@ -95,9 +96,10 @@ The tables below use these names. "User" in the session column means work outsid
 |---|---|---|
 | 1 | Commit the suite changes. Set the tag `bench-<id>`. Check that `git status --porcelain claude/` is empty and that `claude/` is equal to the tag, because `install.sh` copies the files on the disk. If the clone skipped Git LFS, run `git lfs pull --include "claude/**"` | Suite |
 | 2 | Clean the workspace. See "Clean state" | Suite |
-| 3 | Install the suite in the workspace. Commit there on `main` | Suite |
-| 4 | Copy the inputs of the run into the workspace. For an effort test, change the agent file there. Commit there on `main` | Suite |
-| 5 | Open an empty Blender scene. Start ComfyUI if the run uses it. Start the run session. Give it the run ID, the inputs, and the instruction below | User |
+| 3 | Install a fresh suite in the workspace. Do not commit it. Set `"autoMemoryEnabled": false` in `.claude/settings.json` of the workspace | Suite |
+| 4 | Copy the inputs of the run into the workspace. Commit them there on `main`. For an effort test, change the agent file there | Suite |
+| 5 | Open an empty Blender scene. Start ComfyUI if the run uses it | User |
+| 5a | Start the run session. Give it the run ID, the inputs, and the instruction below | Suite |
 | 6 | Run the process with the normal fix loops and attempts of `next-task`. Stop when all reviews pass, before `story.sh finish`. The workspace has no remote, so skip the push and the PR | Run |
 | 7 | If all reviews passed: copy the result from the story worktree to `benchmark/runs/<id>/`, write `run.json`, and add the run to the index. Do not commit | Suite |
 | 8 | Look at the result in the viewer. Accept or reject it | User |
@@ -109,7 +111,7 @@ Each pipeline step saves its output in its own file (TE1-R15). All files thus st
 
 ### Clean state
 
-The tag `clean` in the workspace marks the state after the project setup story of phase 2. It holds the suite, gdUnit4, the documents of phases 1 and 2, and the empty Godot project. To clean:
+The tag `clean` in the workspace marks the state after the project setup story of phase 2. It holds gdUnit4, the documents of phases 1 and 2, and the empty Godot project. To clean:
 
 1. Close the run session and the Blender file.
 2. Remove all story worktrees and all branches except `main`.
@@ -117,19 +119,15 @@ The tag `clean` in the workspace marks the state after the project setup story o
 4. Delete all files that Git does not track, also the ignored files.
 5. Stop ComfyUI. Delete its outputs and its copied inputs. Its history is empty after the next start.
 
-Turn off the auto memory in each run and score session with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. Claude Code keeps this memory for each repository in the home folder, so the clean-up does not remove it ([source](https://code.claude.com/docs/en/memory)).
+Turn off the auto memory in each run and score session with `"autoMemoryEnabled": false` in `.claude/settings.json` of the workspace ([source](https://code.claude.com/docs/en/memory)). Claude Code keeps this memory for each repository in the home folder, so the clean-up does not remove it.
 
 ### Effort
 
-Each agent file has `effort: medium`. The main session also uses `medium`. Start each run and score session in `benchmark/workspace/` with this command:
-
-```bash
-env -u CLAUDE_CODE_EFFORT_LEVEL CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude --effort medium
-```
+Each agent file has `effort: medium`. The main session also uses `medium`. The suite session starts each run and score session in `benchmark/workspace/` with effort `medium`. The user does not start them by hand.
 
 No run sets `CLAUDE_CODE_EFFORT_LEVEL`, because this variable overrides the agent files ([source](https://code.claude.com/docs/en/model-config)).
 
-To test one agent at a different effort, change `effort` in its file in `benchmark/workspace/.claude/agents/` only. Commit it there before the session starts. The files in `claude/` do not change.
+To test one agent at a different effort, change `effort` in its file in `benchmark/workspace/.claude/agents/` only. Do this before the session starts. The files in `claude/` do not change.
 
 ### Instruction
 
@@ -180,7 +178,7 @@ A frozen folder does not change. A changed input gets a new folder.
 | Suite commit | The tag `bench-<id>` |
 | Input folders, template | The start text of the run |
 | Models | `Agent-Model` footers of the commits in the workspace |
-| Effort | The start command of the session, and `effort` in each agent file of the workspace |
+| Effort | The effort of the run session, and `effort` in each agent file of the workspace |
 | Time | Commit times of the run. For each step: the status commits of the asset sheet |
 | Tokens | Usage display of the run session. Values for each step are often not available |
 | Tool versions | Version output of Claude Code, Godot, Blender, and ComfyUI |
@@ -206,7 +204,7 @@ The branch `docs/3d-asset-pipeline` is merged into `main` before P1-2 starts.
 |---|---|---|---|
 | P1-1 | Done (commit `c7f138a`): move the suite files to `claude/` | Suite | Main session |
 | P1-2 | Add the Git LFS types for `benchmark/`. Commit | Suite | Main session |
-| P1-3 | Run `bash claude/install.sh benchmark/workspace` in the main checkout. Commit in the workspace on `main` | Suite | Main session |
+| P1-3 | Run `bash claude/install.sh benchmark/workspace` in the main checkout. Do not commit the suite files there | Suite | Main session |
 | P1-4 | Done (commit `8fc35bb`): add `claudeMdExcludes` to `.claude/settings.json` in the root of this repository. See below | User | User |
 | P1-5 | Test it: in a new suite session, read one file in `claude/` and one in `benchmark/workspace/`. No `Loaded` line shows an excluded file | Suite | Main session, user |
 | P1-6 | Write the design file: who the character is, what it does, animations, poses, props. Commit | Run | `game-designer` |
@@ -421,4 +419,5 @@ Not planned yet. The first ideas are the shape experiments in TE1, and an overpa
 | A run reads an old output | Clean the workspace, turn off the auto memory, and give the instruction to each agent. Do an affected run again |
 | Git LFS is larger than 10 GiB, or each clone of the suite downloads all runs | Keep `.blend` files only for frozen step outputs and templates. Clone with `GIT_LFS_SKIP_SMUDGE=1` when the runs are not necessary |
 | The workspace is only local and gets lost | The inputs and results are in this repository. Make the workspace and the setup story again |
+| A story worktree gets only committed files. It thus has no `.claude/scripts/`, and the tests and `story.sh` steps in it can fail | Solve this before P2-5 |
 | Claude Code also reads a `CLAUDE.md` in a parent folder, so a file in the root of this repository changes the runs | Keep the root free of `CLAUDE.md` |
