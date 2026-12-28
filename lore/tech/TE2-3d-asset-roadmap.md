@@ -4,7 +4,7 @@ Status: draft
 Serves: TE1
 Related: TE1, `claude/install.sh`
 
-This document is a plan. Only P1-1 and P1-4 are done.
+This document is a plan. Phase 1 is done.
 `(guess)` marks a statement that the user did not give. On a heading, it applies to the full section, also to the sections below it.
 
 ## Goal
@@ -195,6 +195,8 @@ A frozen folder does not change. A changed input gets a new folder.
 In the owner column, "main session" is the main session of the named session. "Store" a run means steps 7 to 11 of "Steps of a run", with the check by the user.
 
 ### Phase 1: Suite move and character document
+
+Status: done. The accepted files are in `benchmark/inputs/phase-1/`.
 
 Goal: a clean repository layout, and one small, clear target for all runs.
 
