@@ -185,16 +185,18 @@ function fillLists() {
   const names = [...new Set(sides.flatMap((side) => side.model?.clips.map((clip) => clip.name) ?? []))].sort();
   if (names.length && !names.includes(selected)) selected = names[0];
   for (const [list, isPose] of [[$('clips'), false], [$('poses'), true]]) {
-    list.replaceChildren();
-    for (const name of names.filter((item) => item.startsWith('pose_') === isPose)) {
-      const label = element('label', list);
-      const input = element('input', label);
-      input.type = 'radio';
-      input.name = 'clip'; // One group for the two lists: the arrow keys go through all clips.
-      input.checked = name === selected;
-      input.onchange = () => { selected = name; sides.forEach(play); };
-      element('span', label, name.replace(/^pose_/, ''));
-    }
+    // The empty entry shows that the selection is in the other list.
+    const empty = new Option('-', '');
+    empty.disabled = true;
+    list.replaceChildren(empty, ...names.filter((name) => name.startsWith('pose_') === isPose)
+      .map((name) => new Option(name.replace(/^pose_/, ''), name)));
+  }
+  showSelected();
+}
+
+function showSelected() {
+  for (const list of [$('clips'), $('poses')]) {
+    list.value = [...list.options].some((option) => option.value === selected) ? selected : '';
   }
 }
 
@@ -213,6 +215,14 @@ function play(side) {
     }
   }
   side.message.textContent = messages.join(' ');
+}
+
+for (const list of [$('clips'), $('poses')]) {
+  list.onchange = () => {
+    selected = list.value;
+    showSelected();
+    sides.forEach(play);
+  };
 }
 
 const sides = [createSide('Left run'), createSide('Right run')];

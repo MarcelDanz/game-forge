@@ -18,14 +18,8 @@
   <div id="status" role="status">Loading...</div>
   <div id="app" hidden>
     <nav>
-      <div role="group" aria-labelledby="clips-label">
-        <h2 id="clips-label">Animation</h2>
-        <div id="clips" class="choices"></div>
-      </div>
-      <div role="group" aria-labelledby="poses-label">
-        <h2 id="poses-label">Pose</h2>
-        <div id="poses" class="choices"></div>
-      </div>
+      <label class="choice">Animation <select id="clips"></select></label>
+      <label class="choice">Pose <select id="poses"></select></label>
       <label id="turntable-label"><input type="checkbox" id="turntable"> Turntable</label>
     </nav>
     <main>
