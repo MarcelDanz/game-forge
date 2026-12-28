@@ -1,16 +1,94 @@
+/* All colors are neutral gray, so that the page does not change how the user sees the colors of the models. */
+:root {
+  color-scheme: dark;
+  --page: #262626;
+  --control: #3a3a3a;
+  --line: #4a4a4a;
+  --text: #f0f0f0;
+  --quiet: #b0b0b0;
+}
 * { box-sizing: border-box; }
-body { margin: 0; height: 100vh; display: flex; font: 14px system-ui, sans-serif; }
-nav { width: 200px; padding: 8px; overflow: auto; }
-nav label { display: block; margin-bottom: 8px; }
-nav select { width: 100%; }
-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.pair > * { min-width: 0; padding: 4px; }
-#views { flex: 1; min-height: 0; grid-template-rows: 100%; touch-action: none; }
-#views > div { padding: 0; min-height: 0; background: #808080; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+:focus-visible, .choices input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+
+#status { max-width: 65ch; margin: 20vh auto 0; padding: 16px; white-space: pre-line; overflow-wrap: anywhere; }
+#status::first-line { font-size: 20px; font-weight: 600; }
+
+#app {
+  display: grid;
+  height: 100vh;
+  min-height: 480px;
+  grid-template: "nav nav" auto "main data" minmax(0, 1fr) / minmax(0, 1fr) clamp(320px, 26vw, 460px);
+}
+
+nav {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  max-height: 30vh;
+  padding: 8px;
+  overflow: auto;
+}
+nav > div { display: flex; align-items: baseline; gap: 8px; }
+h2 { margin: 0; color: var(--quiet); font-size: 13px; font-weight: 400; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.choices label { position: relative; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: block; padding: 4px 10px; border-radius: 4px; background: var(--control); }
+.choices input:hover + span { background: var(--line); }
+.choices input:checked + span { background: var(--text); color: #111; }
+#turntable-label { display: flex; align-items: center; gap: 6px; padding: 4px 0; cursor: pointer; }
+#turntable { margin: 0; accent-color: var(--text); }
+
+main { grid-area: main; display: flex; flex-direction: column; min-width: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+#heads select {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--control);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+#heads select:focus-visible { outline-offset: -2px; }
+#views { flex: 1; min-height: 0; grid-template-rows: 100%; touch-action: none; cursor: grab; }
+#views:active { cursor: grabbing; }
+#views > div { position: relative; min-height: 0; background: #808080; }
 #views canvas { display: block; width: 100%; height: 100%; }
-#panels { max-height: 35vh; overflow: auto; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid #ccc; padding: 2px 6px; text-align: left; vertical-align: top; }
-td { white-space: pre-wrap; overflow-wrap: anywhere; }
-.message { color: #b00; }
+/* The message is on top of the view, so that it does not change the size of the view. */
+.message {
+  position: absolute;
+  inset: auto 8px 8px;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--page);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.message:empty { display: none; }
+
+#data { grid-area: data; overflow: auto; }
+#data:focus-visible { outline-offset: -2px; }
+#data p { margin: 0; padding: 8px; color: var(--quiet); }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+td { white-space: pre-wrap; }
+thead > tr > * { position: sticky; top: 0; padding-block: 6px; background: var(--control); }
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody th { color: var(--quiet); font-weight: 400; }
+tbody th[colspan] { padding-top: 16px; color: var(--text); font-weight: 600; }
+.none { color: var(--quiet); }
+.different { background: var(--line); }
+tbody .different { border-color: var(--page); }
+.different > * { color: var(--text); font-weight: 600; }
+.different th::before { content: "\2260\a0"; }
+
+/* Narrow window: the data goes below the views. */
+@media (max-width: 1000px) {
+  #app { grid-template: "nav" auto "main" minmax(0, 1fr) "data" 30vh / minmax(0, 1fr); }
+}

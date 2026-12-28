@@ -60,13 +60,13 @@ async function loadGlb(url) {
   return gltf;
 }
 
-function createSide() {
-  const head = element('div', $('heads'));
-  const select = element('select', head);
-  const message = element('div', head);
-  message.className = 'message';
+function createSide(name) {
+  const select = element('select', $('heads'));
+  select.ariaLabel = name;
   const view = element('div', $('views'));
-  const panel = element('div', $('panels'));
+  const message = element('div', view);
+  message.className = 'message';
+  message.role = 'status';
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(devicePixelRatio);
@@ -74,6 +74,7 @@ function createSide() {
   view.appendChild(renderer.domElement);
   new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = view;
+    if (!width || !height) return; // The page is hidden until the run index is loaded.
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -83,17 +84,48 @@ function createSide() {
   // Intensity PI shows a base color with its own value.
   scene.add(new THREE.AmbientLight(0xffffff, Math.PI));
 
-  return { select, message, panel, renderer, scene, model: null, errors: [] };
+  return { select, message, renderer, scene, model: null, data: null, errors: [] };
 }
 
-function table(parent, title, rows) {
-  element('h3', parent, title);
-  const body = element('table', parent);
-  for (const [name, value] of rows) {
-    const row = element('tr', body);
-    element('th', row, name);
-    element('td', row, format(value));
+const isGroup = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+// Shows the data of the two runs in one table and marks the values that are different.
+function showData() {
+  $('run-names').replaceChildren();
+  $('rows').replaceChildren();
+  for (const text of ['', ...sides.map((side) => side.select.value)]) {
+    element(text ? 'th' : 'td', $('run-names'), text);
   }
+
+  const [scores, runs] = ['scores', 'run'].map((key) => sides.map((side) => side.data?.[key]));
+  addTitle('Scores');
+  const names = new Set(scores.flatMap((item) => Object.keys(item ?? {})));
+  for (const name of names) addRow(name, scores.map((item) => item?.[name]));
+  if (!names.size) addRow('All scores', [null, null]);
+  addTitle('Run');
+  for (const [key, label] of Object.entries(RUN_FIELDS)) addRow(label, runs.map((item) => item?.[key]));
+}
+
+function addTitle(title) {
+  element('th', element('tr', $('rows')), title).colSpan = 3;
+}
+
+function addRow(label, values) {
+  // An object gets one row for each key, so that each difference is visible.
+  const keys = new Set(values.filter(isGroup).flatMap(Object.keys));
+  if (keys.size) {
+    for (const key of keys) addRow(`${label}: ${key}`, values.map((value) => (isGroup(value) ? value[key] : value)));
+    return;
+  }
+  const texts = values.map(format);
+  const row = element('tr', $('rows'));
+  element('th', row, label);
+  // A value that is not available is not a difference.
+  row.classList.toggle('different', texts[0] !== texts[1] && !texts.includes(NONE));
+  texts.forEach((text, i) => {
+    const loaded = Boolean(sides[i].data);
+    element('td', row, loaded ? text : '...').classList.toggle('none', !loaded || text === NONE);
+  });
 }
 
 function format(value) {
@@ -112,7 +144,8 @@ async function loadRun(side, id) {
   if (side.model) side.scene.remove(side.model.root);
   side.model = null;
   side.errors = [];
-  side.panel.replaceChildren();
+  side.data = null;
+  showData();
   side.message.textContent = 'Loading...';
 
   const fail = (error) => { side.errors.push(error); return null; };
@@ -139,8 +172,8 @@ async function loadRun(side, id) {
   }
   if (side.token !== token) return;
 
-  table(side.panel, 'Scores', Object.keys(scores ?? {}).length ? Object.entries(scores) : [['Scores', null]]);
-  table(side.panel, 'Run', Object.entries(RUN_FIELDS).map(([key, label]) => [label, run?.[key]]));
+  side.data = { run, scores };
+  showData();
   side.model = model;
   if (model) side.scene.add(model.root);
   fillLists();
@@ -152,8 +185,16 @@ function fillLists() {
   const names = [...new Set(sides.flatMap((side) => side.model?.clips.map((clip) => clip.name) ?? []))].sort();
   if (names.length && !names.includes(selected)) selected = names[0];
   for (const [list, isPose] of [[$('clips'), false], [$('poses'), true]]) {
-    list.replaceChildren(...names.filter((name) => name.startsWith('pose_') === isPose).map((name) => new Option(name)));
-    list.value = selected;
+    list.replaceChildren();
+    for (const name of names.filter((item) => item.startsWith('pose_') === isPose)) {
+      const label = element('label', list);
+      const input = element('input', label);
+      input.type = 'radio';
+      input.name = 'clip'; // One group for the two lists: the arrow keys go through all clips.
+      input.checked = name === selected;
+      input.onchange = () => { selected = name; sides.forEach(play); };
+      element('span', label, name.replace(/^pose_/, ''));
+    }
   }
 }
 
@@ -174,15 +215,7 @@ function play(side) {
   side.message.textContent = messages.join(' ');
 }
 
-for (const list of [$('clips'), $('poses')]) {
-  list.onchange = () => {
-    selected = list.value;
-    for (const other of [$('clips'), $('poses')]) other.value = selected;
-    sides.forEach(play);
-  };
-}
-
-const sides = [createSide(), createSide()];
+const sides = [createSide('Left run'), createSide('Right run')];
 
 const timer = new THREE.Timer();
 sides[0].renderer.setAnimationLoop((time) => {
@@ -199,16 +232,18 @@ async function start() {
   props = await getJson(new URL('props.config.json', location.href));
   const runs = (await getJson(new URL('index.json', dataUrl)))?.runs ?? [];
   if (!runs.length) {
-    $('status').textContent = `No runs yet. The file index.json in ${dataUrl.pathname} has no run.`;
+    $('status').textContent = `No runs yet.\nThe file ${dataUrl.pathname}index.json does not exist or has no runs.\n`
+      + 'To try the viewer, make the test data. See viewer/README.md.';
     return;
   }
-  $('status').textContent = '';
+  $('status').hidden = true;
+  $('app').hidden = false;
   sides.forEach((side, i) => {
     side.select.replaceChildren(...runs.map((id) => new Option(id)));
     side.select.value = runs[Math.min(i, runs.length - 1)]; // One run: the same run on both sides.
     side.select.onchange = () => loadRun(side, side.select.value);
-    loadRun(side, side.select.value);
   });
+  for (const side of sides) loadRun(side, side.select.value);
 }
 
 start().catch((error) => {

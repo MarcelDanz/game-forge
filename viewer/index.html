@@ -15,17 +15,31 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <nav>
-    <label>Animation <select id="clips" size="10"></select></label>
-    <label>Pose <select id="poses" size="5"></select></label>
-    <label><input type="checkbox" id="turntable"> Turntable</label>
-    <p id="status">Loading...</p>
-  </nav>
-  <main>
-    <div id="heads" class="pair"></div>
-    <!-- Only canvases here: the camera control listens on this element. -->
-    <div id="views" class="pair"></div>
-    <div id="panels" class="pair"></div>
-  </main>
+  <div id="status" role="status">Loading...</div>
+  <div id="app" hidden>
+    <nav>
+      <div role="group" aria-labelledby="clips-label">
+        <h2 id="clips-label">Animation</h2>
+        <div id="clips" class="choices"></div>
+      </div>
+      <div role="group" aria-labelledby="poses-label">
+        <h2 id="poses-label">Pose</h2>
+        <div id="poses" class="choices"></div>
+      </div>
+      <label id="turntable-label"><input type="checkbox" id="turntable"> Turntable</label>
+    </nav>
+    <main>
+      <div id="heads" class="pair"></div>
+      <!-- The camera control listens on this element. Put no buttons or lists here. -->
+      <div id="views" class="pair"></div>
+    </main>
+    <section id="data" aria-label="Run data" tabindex="0">
+      <table>
+        <thead><tr id="run-names"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p>≠ The two values are different.</p>
+    </section>
+  </div>
 </body>
 </html>
