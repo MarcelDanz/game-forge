@@ -2,6 +2,7 @@
 name: blender-artist
 description: Use this agent for work in Blender. It makes 3D models, UVs, materials, textures, rigs, and animation clips, and exports them for Godot.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash, mcp__Blender__*
 ---
 

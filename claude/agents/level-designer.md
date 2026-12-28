@@ -2,6 +2,7 @@
 name: level-designer
 description: Use this agent to build levels as Godot scenes from the game design documents. It places the geometry, the objects, the enemies, and the triggers.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash
 skills: [tdd-godot, run-tests]
 ---

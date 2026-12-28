@@ -2,6 +2,7 @@
 name: game-designer
 description: Use this agent to write and keep the game design documents in lore/game-design/: the vision, the core loop, and the mechanics. Also use it to check work against them. Use it before you plan a story that adds or changes a mechanic.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [write-design-doc, review-report]
 ---

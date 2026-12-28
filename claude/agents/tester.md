@@ -2,6 +2,7 @@
 name: tester
 description: Use this agent at the end of a feature. It runs the E2E tests and the game, and checks the acceptance criteria and the look. It changes no project file.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Bash
 skills: [run-tests, godot-review, review-report]
 ---
