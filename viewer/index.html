@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run comparison</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    } }
+  </script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <nav>
+    <label>Animation <select id="clips" size="10"></select></label>
+    <label>Pose <select id="poses" size="5"></select></label>
+    <label><input type="checkbox" id="turntable"> Turntable</label>
+    <p id="status">Loading...</p>
+  </nav>
+  <main>
+    <div id="heads" class="pair"></div>
+    <!-- Only canvases here: the camera control listens on this element. -->
+    <div id="views" class="pair"></div>
+    <div id="panels" class="pair"></div>
+  </main>
+</body>
+</html>

@@ -281,7 +281,7 @@ Viewer:
 
 | Part | Solution |
 |---|---|
-| Page | Static page. three.js is a local copy in `viewer/`, with its license file |
+| Page | Static page. three.js is installed with npm in `viewer/` (`npm ci --prefix viewer`) |
 | Start | `python3 -m http.server --bind 127.0.0.1` in the root of this repository. Then open `/viewer/` |
 | Data | Reads the run index `benchmark/runs/index.json` |
 | Compare | Two runs side by side, with a linked camera and the same light |

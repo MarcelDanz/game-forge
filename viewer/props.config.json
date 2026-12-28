@@ -1,0 +1,5 @@
+{
+  "prop_mask": { "hand": "LeftHand", "clips": ["put_on_mask"] },
+  "prop_device": { "hand": "RightHand", "clips": ["check_device"] },
+  "prop_fins": { "hand": "RightHand", "clips": ["pose_fins"] }
+}

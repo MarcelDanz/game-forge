@@ -13,3 +13,4 @@ reports/
 /benchmark/*
 !/benchmark/inputs/
 !/benchmark/runs/
+node_modules/
