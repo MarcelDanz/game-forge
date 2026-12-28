@@ -31,7 +31,7 @@ Reason: Templates are products of the process, also when they use an MPFB base. 
 TE1-R4: Each process step is one skill.
 Reason: The suite can then improve each step alone. Fine tuning for each asset class comes later.
 
-TE1-R5: The user gives the final approval of each asset in a game project. TE2 has a different rule for benchmark runs.
+TE1-R5: The user gives the final approval of each asset.
 Reason: The user reviews. AI does the work.
 
 TE1-R6: A check follows each step.
