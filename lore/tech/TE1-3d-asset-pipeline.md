@@ -2,16 +2,15 @@
 
 Status: draft
 Serves: the suite itself (no design document exists)
-Related: `.claude/conventions/blender-conventions.md`, `.claude/conventions/3d-model-conventions.md`
+Related: `.claude/conventions/blender-conventions.md`, `.claude/conventions/3d-model-conventions.md`, TE2 (roadmap)
 
-This document is a plan. Nothing in it is built or tested. All numbers are proposals.
-`(guess)` marks a statement that the user did not give. On a heading, it applies to the full section.
+This document is a plan. Nothing in it is built or tested. The user accepted the decisions and the criteria. The document stays `draft` until the unverified assumptions are checked.
 
 ## Goal
 
 The suite makes 3D assets at AAA level. AI does all the work. The user reviews and approves. The first case is the main character of a game.
 
-The current results of `blender-artist` have low quality for these reasons (guess):
+The current results of `blender-artist` have low quality for these reasons:
 
 - No concept step and no reference images exist.
 - No high-poly, retopology, or bake steps exist.
@@ -23,8 +22,8 @@ The current results of `blender-artist` have low quality for these reasons (gues
 TE1-R1: AI makes each asset. The pipeline uses no asset library and no human artist.
 Reason: The user decided this.
 
-TE1-R2: The pipeline can use Blender add-ons and integrations, such as MPFB.
-Reason: The user permits them.
+TE1-R2: The pipeline can use Blender add-ons and integrations. From MPFB, it uses only the body, the eyes, and the teeth.
+Reason: The user permits them. Skin, hair, and clothing come from our process.
 
 TE1-R3: Each process step works without a template.
 Reason: Templates are products of the process. They do not exist at the start.
@@ -35,31 +34,34 @@ Reason: The suite can then improve each step alone. Fine tuning for each asset c
 TE1-R5: The user gives the final approval of each asset.
 Reason: The user reviews. AI does the work.
 
-TE1-R6: A check follows each step. (guess)
+TE1-R6: A check follows each step.
 Reason: An error in an early step makes all later steps worse.
 
-TE1-R7: The maker and the reviewer of a step are different agents. The reviewer uses written criteria. (guess)
+TE1-R7: The maker and the reviewer of a step are different agents. The reviewer uses written criteria.
 Reason: An agent that reviews its own work finds too few errors.
 
-TE1-R8: Each asset type can use a different solution for a step. (guess)
+TE1-R8: Each asset type can use a different solution for a step.
 Reason: One method does not fit all shapes.
 
-TE1-R9: Scripts measure. Agents judge. (guess)
+TE1-R9: Scripts measure. Agents judge.
 Reason: Agents are still weak at 3D spatial judgment ([source](https://arxiv.org/pdf/2610.23986)).
 
-TE1-R10: An asset passes only when each visual score is 4 or more, on a scale of 1 to 5. (guess)
+TE1-R10: An asset passes only when each visual score is 4 or more, on a scale of 1 to 5.
 Reason: One weak area lowers the quality of the full asset.
 
 TE1-R11: Each tool runs on an Apple M1 Max with 32 GB of memory, without an NVIDIA GPU.
 Reason: This is the Mac of the user.
 
-TE1-R12: Only one heavy tool runs at a time: ComfyUI, Blender, or Kimodo. (guess)
+TE1-R12: Only one heavy tool runs at a time: ComfyUI, Blender, or Kimodo.
 Exception: In step 7, Blender and ComfyUI run together, with SDXL only and a small scene. Measure the memory in the tool setup.
 Reason: The tools share the 32 GB of memory. StableGen needs Blender and ComfyUI at the same time.
 
-## AAA criteria (guess)
+TE1-R13: The design documents of a game project override the AAA criteria and the pass score.
+Reason: Each style has different needs. A heavily stylized style can need only 512 px textures and still a very high mesh topology.
 
-These criteria are proposals. They are not a standard.
+## AAA criteria
+
+These criteria are defaults. They are not an industry standard. See TE1-R13.
 
 | Criterion | Target |
 |---|---|
@@ -89,7 +91,7 @@ Hard-surface assets made by code can possibly come near this level. Organic asse
 | 10 Godot integration | Model and clips | Scene with materials, collision, LODs | `asset-godot` | `godot-dev` |
 | 11 Acceptance | Scene | Pass, or return to a named step | `asset-review` | `asset-reviewer` |
 
-## Step details (guess)
+## Step details
 
 ### 1 Specification
 
@@ -125,7 +127,7 @@ Part A, one time for each game:
 
 | Step | Work | Gate |
 |---|---|---|
-| A1 Art direction | One page: mood, world, camera, detail level, "never" list | Another person describes the same game |
+| A1 Art direction | One page: mood, world, camera, detail level, "never" list | An agent with a clean context describes the same game |
 | A2 Mood board | 12 to 20 images with reasons. Groups: shape, material, light, never | No images disagree |
 | A3 Style tests | The same scene in 3 to 5 styles. Keep 3 to 5 style anchors | A tower, a character, and a prop look like one game |
 | A4 Style guide | Rules that a person can check, and an AI style block | 5 new subjects obey it |
@@ -141,18 +143,19 @@ Part B, for each important asset:
 | B5 Volume check | Blender blockout, fixed cameras, orthographic front, side, and back, gray renders, AI paintover | All views agree. Moving parts work |
 | B6 Color | 3 to 4 versions, made by edits of the approved image | Obeys A4. The focus is clear in gray |
 | B7 Final concept | Three-quarter view | No design question is open |
-| B8 Reference sheet | Flat light, plain background, no perspective, one baseline, scale, materials, close-ups. Overlay check at 50% on the B5 renders | Another person can describe the back, the inside, and the size |
+| B8 Reference sheet | Flat light, plain background, no perspective, one baseline, scale, materials, close-ups. Overlay check at 50% on the B5 renders | An agent with a clean context can describe the back, the inside, and the size |
 
 - Always continue from the approved image of the last gate.
 - Check the licenses of the inputs. Do not use the name of a living artist as a style.
+- Make small corrections by overpaint. See D4.
 - Characters: test run, climb, and crouch in B5. Use an A-pose in B8. Show the body without equipment.
 
 ### 3 Shape
 
 Work in Blender in this loop: plan, read the Blender documents, write code, render fixed views, overlay the references, list the differences, fix one group, verify. [LL3M](https://threedle.github.io/ll3m/) does a multi-agent form of this loop. Measure the silhouette overlap. Do not only look.
 
-- Without a template: the methods are experiments. See "Benchmark".
-- With a human template (MPFB):
+- Without a template: the methods are experiments. See "Shape experiments".
+- With a human template (MPFB body, eyes, and teeth):
   - Body: fit the proportions by silhouette overlap, then fit the landmarks.
   - Clothing: separate shells with cloth simulation.
   - Gear: hard-surface modifiers.
@@ -231,7 +234,7 @@ For each clip: make several candidates, retarget, lock the feet, close the loop,
 
 Calibrate the reviewer with good and bad examples. A failure names the step to return to.
 
-## Suite parts (guess)
+## Suite parts
 
 The main session runs the pipeline, because subagents cannot start subagents.
 
@@ -245,16 +248,18 @@ The main session runs the pipeline, because subagents cannot start subagents.
 | `blender-animator` | New | Steps 8 and 9 |
 | `godot-dev` | Exists | Step 10 |
 | `asset-reviewer` | New | All gates and step 11. Changes no file |
+| `tool-dev` | New | The web viewer and its scripts |
 | `tester` | Exists | Check in the game |
 
 ### Skills
 
-The suite needs 13 skills: the 11 skills in "Process" and these two:
+The suite needs 14 skills: the 11 skills in "Process" and these three:
 
 | Skill | Work |
 |---|---|
 | `asset-pipeline` | Runs the steps, the gates, and the returns |
 | `asset-template` | Makes a template from an approved asset. The guided mode stops after each step for a user review and records the direction in the skill of that step |
+| `asset-viewer` | Shows and compares the results in a local web page. See TE2 |
 
 `asset-shape` holds several methods. `asset-review` holds the score list and the gates.
 
@@ -275,7 +280,6 @@ The scripts are in the skill folders, so that `install.sh` copies them:
 |---|---|---|
 | Blender MCP | Exists | |
 | [ComfyUI local MCP](https://comfyui-wiki.com/en/news/2026-08-11-comfy-mcp-local-server) | New | See D2 |
-| Krita MCP of the user | Optional | Small concept corrections |
 | Blender add-ons | New | MPFB, StableGen, Rigify, QRemeshify |
 | Instant Meshes, Kimodo Mac port | New | |
 | Godot command line | Exists | No MCP |
@@ -297,7 +301,7 @@ The scripts are in the skill folders, so that `install.sh` copies them:
 - Other option: Require a template for each asset.
 - Result: The hard problems of steps 3 and 4 stay in scope. The human template can use MPFB.
 
-### D2: ComfyUI runs locally (guess)
+### D2: ComfyUI runs locally
 
 - Context: Steps 2 and 7 need an image model.
 - Decision: Run ComfyUI locally. It is free, open source (GPL-3.0), and supports Apple Silicon. Use a smaller model, such as SDXL, for exploration (thumbnails, style tests). Use Qwen-Image-Edit 2511 (reported Apache 2.0) only for edits.
@@ -305,24 +309,28 @@ The scripts are in the skill folders, so that `install.sh` copies them:
 - Other options: Comfy Cloud and API partner nodes cost money. Qwen-Image 2.1 has a research license.
 - Result: Qwen edits are slow. One report for an M1 Max with 32 GB gives about 70 s for each step, with swap growth ([source](https://agihunt.info/en/p/1a2820feec237ad01e4033ea282)). Expect minutes for each image.
 
-### D3: Kimodo through an Apple Silicon port (guess)
+### D3: Kimodo through an Apple Silicon port
 
 - Context: The user has no NVIDIA GPU and asked for a replacement for the NVIDIA setup of Kimodo.
 - Decision: Use a community port with a streaming or small text encoder. Test [ch1ppyone/kimodo-mlx](https://github.com/ch1ppyone/kimodo-mlx) first. It reports low peak memory with its Qwen encoder path on an M4 Max with 48 GB.
 - Other options: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx) and [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos). HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
 - Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. No port publishes a minimum for 32 GB. A resident text encoder is tight: that path suits 64 GB, not 16 GB. Measure the peak memory on the Mac of the user.
 
+### D4: Overpaint with ComfyUI
+
+- Context: A concept image can need small corrections.
+- Decision (user): Overpaint with ComfyUI or ChatGPT. Do not use the Krita MCP.
+- Result: ComfyUI is the default. Rule 2 in `.claude/rules/security-conventions.md` forbids sending project content to a website. ChatGPT thus needs a rule change by the user, or the user does this step by hand.
+
 ## Benchmark
 
-The user asked for a test character. The details below are proposals. (guess)
+The benchmark is a game project in a separate repository. It cannot be in this repository, because `install.sh` refuses a target in the suite folder. TE2 describes the runs, the frozen inputs, and the stored results.
 
-The benchmark is in `benchmark/` of this repository. `install.sh` does not copy it into games.
+The subject is one human that tests the face, hands, hair, a loose cloth, rigid gear, and one asymmetric detail.
 
-- Subject: one human that tests the face, hands, hair, a loose scarf, rigid gear, and one asymmetric detail.
-- Inputs: a frozen, approved asset sheet and reference sheet. Each step also has a frozen input, so that a test can run one step alone.
-- Results of each run: scores, script numbers, renders, time, tokens.
+### Shape experiments
 
-Shape experiments:
+These are for phase 6 of TE2:
 
 | ID | Method | Template | Expectation |
 |---|---|---|---|
@@ -331,20 +339,13 @@ Shape experiments:
 | c | Primitives, skin modifier, remesh | No | Near the current method |
 | d | MPFB fit | Yes | Quality reference |
 
-## Build order (guess)
+## Build order
 
-Each item can become one story in `saga/`.
-
-1. Test character sheet and tool setup.
-2. Render and check scripts, and `asset-reviewer`. Measurement comes before experiments.
-3. `asset-spec` and `asset-concept`. Freeze the reference sheet.
-4. Shape experiments.
-5. Steps 4 to 7, then steps 8 to 10.
-6. `asset-pipeline`, then `asset-template` for the first human.
+See TE2.
 
 ## Unverified assumptions
 
-- The proposed numbers and AAA criteria are correct for the first game.
+- The numbers in this document fit a real character. No number is tested.
 - StableGen and ComfyUI give sufficient quality and speed on the M1 Max with 32 GB. The speed and memory numbers come from web reports, not from tests on this Mac.
 - A Kimodo port runs in 32 GB, and the license of its weights permits use in a game.
 - The licenses are as reported: Qwen-Image-Edit 2511, the tools of step 4, and MPFB (code GPL, bundled assets CC0, [source](https://static.makehumancommunity.org/about/license.html)).
@@ -352,5 +353,4 @@ Each item can become one story in `saga/`.
 
 ## Open questions
 
-- Does the user accept the AAA criteria and the pass score of 4?
-- Do the CC0 assets in MPFB obey TE1-R1, or can only its body model be used?
+- Can the pipeline use ChatGPT for overpaint (D4)? Options: ComfyUI only (recommended), a manual step by the user, or a change of the security rule.
