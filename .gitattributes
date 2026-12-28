@@ -1,0 +1,5 @@
+benchmark/**/*.blend filter=lfs diff=lfs merge=lfs -text
+benchmark/**/*.glb filter=lfs diff=lfs merge=lfs -text
+benchmark/**/*.png filter=lfs diff=lfs merge=lfs -text
+benchmark/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+benchmark/**/*.webp filter=lfs diff=lfs merge=lfs -text
