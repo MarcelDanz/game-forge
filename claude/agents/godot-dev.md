@@ -2,6 +2,7 @@
 name: godot-dev
 description: Use this agent to implement the tasks from saga/ in GDScript. A task can be a feature, a mechanic, a UI, or a system. The agent follows TDD.
 model: sonnet
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [tdd-godot, godot-shaders, run-tests]
 ---

@@ -2,6 +2,7 @@
 name: planner
 description: Use this agent to plan user stories. It writes the architecture notes and the tasks in saga/. Use it before any work on a new story.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [plan-story]
 ---

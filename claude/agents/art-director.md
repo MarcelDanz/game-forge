@@ -2,6 +2,7 @@
 name: art-director
 description: Use this agent to define the visual look and style in lore/art/, and to check visual work against it. Use it before work on new art.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [write-requirements-doc, review-report]
 ---

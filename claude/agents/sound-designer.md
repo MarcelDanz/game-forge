@@ -2,6 +2,7 @@
 name: sound-designer
 description: Use this agent to implement audio tasks in Godot. It sets up the audio buses, the audio resources, and the import settings from the audio documents.
 model: sonnet
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash
 skills: [tdd-godot, run-tests]
 ---

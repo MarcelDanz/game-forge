@@ -2,6 +2,7 @@
 name: sound-director
 description: Use this agent to define the sound and the music in lore/audio/, and to check audio work against it.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [write-requirements-doc, review-report]
 ---

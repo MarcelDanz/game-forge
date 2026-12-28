@@ -2,6 +2,7 @@
 name: tech-lead
 description: Use this agent to define the architecture, the technical requirements, and the limits of the project in lore/tech/, and to check work against them.
 model: opus
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [write-requirements-doc]
 ---
