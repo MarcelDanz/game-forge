@@ -109,9 +109,28 @@ The tables below use these names. "User" in the session column means work outsid
 
 Each pipeline step saves its output in its own file (TE1-R15). All files thus still exist in step 9, before the clean-up. A failed result is not kept, also not its asset sheets and references.
 
+### Worktree hook
+
+A story worktree gets only committed files, and the workspace does not commit the suite. The file `.git/hooks/post-checkout` of the workspace thus copies the suite into each new worktree. It is not committed. Make it again if you make the workspace again:
+
+```bash
+#!/bin/sh
+# Copy the suite into a new story worktree. The workspace does not commit the suite (TE2).
+main=$(git worktree list --porcelain | sed -n 's/^worktree //p' | head -n 1)
+top=$(git rev-parse --show-toplevel)
+if [ "$top" != "$main" ]; then
+  mkdir -p "$top/.claude"
+  for item in "$main"/.claude/*; do
+    [ "${item##*/}" = worktrees ] || cp -R "$item" "$top/.claude/"
+  done
+  cp "$main/CLAUDE.md" "$main/.mcp.json" "$top/"
+fi
+git lfs post-checkout "$@"
+```
+
 ### Clean state
 
-The tag `clean` in the workspace marks the state after the project setup story of phase 2. It holds gdUnit4, the documents of phases 1 and 2, and the empty Godot project. To clean:
+The tag `clean` in the workspace marks the state for the next run. It holds the Git settings of the workspace and the documents of phase 1. When the Godot tasks of phase 2 are done, move the tag: it then also holds gdUnit4, the technical document, and the empty Godot project. To clean:
 
 1. Close the run session and the Blender file.
 2. Remove all story worktrees and all branches except `main`.
@@ -421,5 +440,5 @@ Not planned yet. The first ideas are the shape experiments in TE1, and an overpa
 | A run reads an old output | Clean the workspace, turn off the auto memory, and give the instruction to each agent. Do an affected run again |
 | Git LFS is larger than 10 GiB, or each clone of the suite downloads all runs | Keep `.blend` files only for frozen step outputs and templates. Clone with `GIT_LFS_SKIP_SMUDGE=1` when the runs are not necessary |
 | The workspace is only local and gets lost | The inputs and results are in this repository. Make the workspace and the setup story again |
-| A story worktree gets only committed files. It thus has no `.claude/scripts/`, and the tests and `story.sh` steps in it can fail | Solve this before P2-5 |
+| The workspace gets lost, and with it the worktree hook | Make the hook again. See "Worktree hook" |
 | Claude Code also reads a `CLAUDE.md` in a parent folder, so a file in the root of this repository changes the runs | Keep the root free of `CLAUDE.md` |
