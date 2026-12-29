@@ -328,8 +328,8 @@ Goal: measure the effect of a clear input and a score.
 
 | ID | Work | Session | Owner |
 |---|---|---|---|
-| P3-1 | Install ComfyUI and its MCP server. Get the models SDXL and Qwen-Image-Edit 2511 | Suite | Main session, user approves |
-| P3-2 | Add the MCP server to `claude/.mcp.json` and allow it in `claude/settings.json` | Suite | Main session, user |
+| P3-1 | Postponed until a step needs it. B2 does not need it. Install ComfyUI and its MCP server. Get the models SDXL and Qwen-Image-Edit 2511 | Suite | Main session, user approves |
+| P3-2 | Postponed with P3-1. Add the MCP server to `claude/.mcp.json` and allow it in `claude/settings.json` | Suite | Main session, user |
 | P3-3 | Add the skills `asset-spec` and `asset-concept` with their step lists, and the agent `concept-artist` | Suite | Main session |
 | P3-4 | Add the skill `asset-review` with the final list of TE1, and the agent `asset-reviewer` | Suite | Main session |
 | P3-5 | Add scripts: fixed renders, overlay, silhouette score, checks for mesh, UVs, and budgets | Suite | Main session |
@@ -345,6 +345,7 @@ Goal: measure the effect of a clear input and a score.
 | P3-15 | Compare B1, B2, and B2x | User | User |
 
 - `asset-pipeline` makes the asset sheet and the references in the asset task, in the story worktree.
+- B2 does not use ComfyUI (user decision). Before P3-3, decide how the concept step gets its reference images without it.
 - Concept part A runs only in B2 and only in the character task, because the character is the first asset of the style. The props start at part B. The style difference between B1 and B2 is a part of the measured improvement.
 - Part A changes the art file, but not the budgets and not the export format.
 - The user decided that only `blender-artist` gets `xhigh` in B2x.

@@ -13,4 +13,6 @@ reports/
 /benchmark/*
 !/benchmark/inputs/
 !/benchmark/runs/
+!/benchmark/analyze-run.py
+.DS_Store
 node_modules/
