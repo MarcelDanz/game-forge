@@ -65,6 +65,16 @@ Reason: The order and the returns between the steps are then in one place.
 TE1-R15: Each step saves its output in its own file. No step overwrites the output of an earlier step.
 Reason: All outputs still exist at the end, so that they can be frozen or used again.
 
+TE1-R16: A step gets at most four fix loops in one attempt. If it still fails, the pipeline resets to the commit of the last step that passed, and only this step starts again. A new agent does it and gets no information from the failed attempt. A step has three attempts. After the third failed attempt, stop and ask the user.
+Reason: A failure then loses only one step, not the full asset.
+<!-- This rule replaces the fix loop and attempt rules of `orchestration-conventions.md` and `next-task`, only for the asset pipeline. -->
+
+TE1-R17: If the reviewer names an earlier step as the cause, the pipeline resets to the commit before that step. This reset uses one attempt of that step.
+Reason: A bad mesh can show only in the rig. A new try of the rig cannot correct it.
+
+TE1-R18: The number of fix loops and attempts of each step is in a log that a reset does not remove.
+Reason: A reset removes the commits of the failed attempt. The benchmark needs these numbers.
+
 ## AAA criteria: the final list
 
 These criteria are defaults. They are not an industry standard. See TE1-R13. `asset-review` uses this list in step 11. Use only the lines that apply: a rigid prop has no face, no deformation, and no motion.
@@ -278,7 +288,7 @@ A task has one owner, and a subagent cannot start subagents. The main session th
 1. The task has `Owner: asset-pipeline` and `Reviewer: asset-reviewer`.
 2. The main session starts the agent of the step. The agent saves and commits the output of the step.
 3. The main session starts `asset-reviewer` with the list of the step.
-4. If the step passes, the next step starts. If not, a new agent repeats the step, or the pipeline returns to the earlier step that the reviewer names. The limit of three fix loops applies to each step.
+4. If the step passes, the next step starts. Its commit is the checkpoint for a reset. If not, a new agent repeats the step, or the pipeline returns to the earlier step that the reviewer names. TE1-R16 to TE1-R18 give the limits and the reset.
 5. The main session sets `status` in the asset sheet with a script that also commits it, as `task.sh` does for `saga/`.
 6. Step 11 is the review of the task.
 

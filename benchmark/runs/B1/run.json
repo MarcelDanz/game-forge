@@ -1,0 +1,13 @@
+{
+  "suite_commit": "bench-B1 (76e7052)",
+  "inputs": ["benchmark/inputs/phase-1"],
+  "template": "none",
+  "models": ["claude-sonnet-5-6 (main session)", "claude-opus-5-6 (planner, blender-artist, art-director)"],
+  "effort": { "session": "medium", "agents": "medium" },
+  "time": "5 h 54 min (first to last commit)",
+  "tokens": "not available",
+  "tool_versions": { "Claude Code": "2.1.358", "Godot": "not available", "Blender": "5.3.1", "ComfyUI": "not available" },
+  "fix_loops": 8,
+  "attempts": 1,
+  "manual_help": "none"
+}
