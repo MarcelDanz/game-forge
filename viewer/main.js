@@ -17,6 +17,7 @@ const $ = (id) => document.getElementById(id);
 const loader = new GLTFLoader();
 let props = {};
 let selected = 'idle-loop';
+let shownProp = ''; // The empty value shows the character.
 
 // One camera for the two sides: this links the views.
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
@@ -84,7 +85,7 @@ function createSide(name) {
   // Intensity PI shows a base color with its own value.
   scene.add(new THREE.AmbientLight(0xffffff, Math.PI));
 
-  return { select, message, renderer, scene, model: null, data: null, errors: [] };
+  return { select, message, renderer, scene, model: null, alone: {}, data: null, errors: [] };
 }
 
 const isGroup = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -143,6 +144,8 @@ async function loadRun(side, id) {
   const url = new URL(encodeURIComponent(id) + '/', dataUrl);
   if (side.model) side.scene.remove(side.model.root);
   side.model = null;
+  for (const prop of Object.values(side.alone)) side.scene.remove(prop);
+  side.alone = {};
   side.errors = [];
   side.data = null;
   showData();
@@ -150,25 +153,31 @@ async function loadRun(side, id) {
 
   const fail = (error) => { side.errors.push(error); return null; };
   const json = (name) => getJson(new URL(name, url)).catch(() => fail(`Cannot read ${name}.`));
-  const [run, scores, offsets, character] = await Promise.all([
+  const [run, scores, offsets, character, propFiles] = await Promise.all([
     json('run.json'), json('scores.json'), json('props.json'),
     loadGlb(new URL('character.glb', url)).catch(() => fail('Cannot load character.glb.')),
+    Promise.all(Object.keys(props).map(async (name) => {
+      const gltf = await loadGlb(new URL(name + '.glb', url)).catch(() => null);
+      return [name, gltf?.scene];
+    })),
   ]);
+  // Each prop, as it is in its file, for the view without the character.
+  const alone = Object.fromEntries(propFiles.filter(([, scene]) => scene));
 
   let model = null;
   if (character) {
     const root = character.scene;
     model = { root, clips: character.animations, mixer: new THREE.AnimationMixer(root), props: {} };
     for (const clip of model.clips) clip.duration ||= 1; // A pose can have a duration of 0.
-    await Promise.all(Object.entries(props).map(async ([name, { hand }]) => {
+    for (const [name, { hand }] of Object.entries(props)) {
       const bone = root.getObjectByName(hand);
-      if (!bone) return fail(`No bone ${hand}.`);
-      const gltf = await loadGlb(new URL(name + '.glb', url)).catch(() => null);
-      if (!gltf) return;
-      gltf.scene.position.fromArray(offsets?.[name] ?? [0, 0, 0]);
-      bone.add(gltf.scene);
-      model.props[name] = gltf.scene;
-    }));
+      if (!bone) { fail(`No bone ${hand}.`); continue; }
+      if (!alone[name]) continue;
+      const prop = alone[name].clone(); // The copy in the hand. It gets the offset.
+      prop.position.fromArray(offsets?.[name] ?? [0, 0, 0]);
+      bone.add(prop);
+      model.props[name] = prop;
+    }
   }
   if (side.token !== token) return;
 
@@ -176,8 +185,45 @@ async function loadRun(side, id) {
   showData();
   side.model = model;
   if (model) side.scene.add(model.root);
+  side.alone = alone;
+  for (const prop of Object.values(alone)) side.scene.add(prop);
   fillLists();
   play(side);
+  if (shownProp) frameProp();
+}
+
+// The camera of the character view, while the views show a prop.
+let characterView = null;
+
+// Points the camera at the prop of the two sides. It keeps the view direction.
+function frameProp() {
+  const box = new THREE.Box3();
+  for (const side of sides) {
+    const prop = side.alone[shownProp];
+    if (prop) box.expandByObject(prop);
+  }
+  if (box.isEmpty()) return;
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  const halfAngle = THREE.MathUtils.degToRad(camera.fov / 2);
+  const distance = 1.2 * sphere.radius / Math.sin(Math.atan(Math.tan(halfAngle) * Math.min(1, camera.aspect)));
+  const direction = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(sphere.center);
+  camera.position.copy(sphere.center).addScaledVector(direction, distance);
+  controls.update();
+}
+
+// Shows one prop in place of the character. The empty name shows the character again.
+function showProp(name) {
+  shownProp = name;
+  if (name) {
+    characterView ??= { position: camera.position.clone(), target: controls.target.clone() };
+    frameProp();
+  } else if (characterView) {
+    camera.position.copy(characterView.position);
+    controls.target.copy(characterView.target);
+    controls.update();
+    characterView = null;
+  }
 }
 
 // The two lists hold the clips of the two sides.
@@ -196,14 +242,20 @@ function fillLists() {
 
 function showSelected() {
   for (const list of [$('clips'), $('poses')]) {
-    list.value = [...list.options].some((option) => option.value === selected) ? selected : '';
+    const shown = !shownProp && [...list.options].some((option) => option.value === selected);
+    list.value = shown ? selected : '';
   }
+  $('props').value = shownProp;
 }
 
 function play(side) {
   const messages = [...side.errors];
   const { model } = side;
-  if (model) {
+  if (model) model.root.visible = !shownProp;
+  for (const [name, prop] of Object.entries(side.alone)) prop.visible = name === shownProp;
+  if (shownProp) {
+    if (side.data && !side.alone[shownProp]) messages.push(`This run has no ${shownProp}.glb.`);
+  } else if (model) {
     model.mixer.stopAllAction(); // Goes back to the rest pose.
     const clip = model.clips.find((item) => item.name === selected);
     if (clip) model.mixer.clipAction(clip).play(); // The default is a loop.
@@ -220,10 +272,17 @@ function play(side) {
 for (const list of [$('clips'), $('poses')]) {
   list.onchange = () => {
     selected = list.value;
+    showProp('');
     showSelected();
     sides.forEach(play);
   };
 }
+
+$('props').onchange = () => {
+  showProp($('props').value);
+  showSelected();
+  sides.forEach(play);
+};
 
 const sides = [createSide('Left run'), createSide('Right run')];
 
@@ -248,6 +307,7 @@ async function start() {
   }
   $('status').hidden = true;
   $('app').hidden = false;
+  $('props').replaceChildren(new Option('Character', ''), ...Object.keys(props).map((name) => new Option(name.replace(/^prop_/, ''), name)));
   sides.forEach((side, i) => {
     side.select.replaceChildren(...runs.map((id) => new Option(id)));
     side.select.value = runs[Math.min(i, runs.length - 1)]; // One run: the same run on both sides.

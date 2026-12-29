@@ -77,6 +77,11 @@ The viewer does not show other keys.
 { "prop_mask": [0.0, 0.08, 0.02] }
 ```
 
+## One prop by itself
+
+The list "Prop" shows one prop file, without the offset, in place of the character on the two sides.
+"Character", or a selection in "Animation" or "Pose", gives back the character and its last view.
+
 ## Props in the hand
 
 `props.config.json` gives the hand and the clips of each prop. It applies to all runs.
