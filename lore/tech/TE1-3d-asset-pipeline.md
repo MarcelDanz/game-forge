@@ -166,45 +166,11 @@ status: draft
 
 The user makes the concept images with an external image generation service. No agent sends project content to the service.
 
-1. `concept-artist` builds one prompt for each asset from the asset sheet and the style guide. It describes the whole asset and its style.
-2. The user gives the service a process prompt, which explains the process to the image model. Part A and part B each have one process prompt.
-3. The image model follows the process. The user saves the approved images in the project.
-4. `art-director` (part A) or `concept-artist` (part B) checks the images. If one fails, it writes a corrected prompt.
-5. The artist models from the approved images.
-
-In B5, the agent makes the Blender blockout. The user gives its renders to the service for the paintover. If the outlines of the reference sheet still do not match after 3 tries, the blockout controls the proportions, and the image controls only details and color.
-
-The steps of the user, the process prompts, and the blockout are in `claude/conventions/asset-concept-conventions.md`.
+The process has two parts. Part A sets the style one time. Part B designs one asset. Its only description is [the asset concept conventions](../../claude/conventions/asset-concept-conventions.md): the steps, their gates, who does what, the blockout, and the example images.
 
 Source: [the brainstorm of the user](https://claude.ai/artifact/GGCx1JEpmmUQ4KQHhMLcU7).
 
-Part A runs one time for each style, for the first asset. It improves the existing art direction and makes a tested style guide from it. It changes the art document, but not the budgets and not the export format. All later assets that fit this style guide use it and start at part B.
-
-| Step | Work | Gate |
-|---|---|---|
-| A1 Art direction | One page: mood, world, camera, detail level, "never" list | An agent with a clean context describes the same game |
-| A2 Mood board | 12 to 20 images from any source, with reasons. Groups: shape, material, light, never | No images disagree |
-| A3 Style tests | The same scene in 3 to 5 styles. Keep 3 to 5 style anchors | A tower, a character, and a prop look like one game |
-| A4 Style guide | Rules that a person can check, and an AI style block | 5 new subjects obey it |
-
-Part B, for each important asset:
-
-| Step | Work | Gate |
-|---|---|---|
-| B1 Brief | Function, story, size, must-have items | Each item has a reason |
-| B2 References | Find references | One for each part and material |
-| B3 Thumbnails | 10 to 50 black silhouettes, 3 batches or less | Recognizable at a very small size |
-| B4 Sketches | Sketches in three grays | The brief explains the selection |
-| B5 Volume check | Blender blockout, fixed cameras, orthographic front, side, and back, gray renders, AI paintover | All views agree. Moving parts work |
-| B6 Color | 3 to 4 versions, made by edits of the approved image | Obeys A4. The focus is clear in gray |
-| B7 Final concept | Three-quarter view from the front | No design question is open |
-| B8 Reference sheet | Flat light, plain background, no perspective, one baseline, scale, materials, close-ups. Overlay check at 50% on the B5 renders | An agent with a clean context can describe the back, the inside, and the size |
-
-- The images and the blockout are in `lore/art/assets/<id>/`.
-- Always continue from the approved image of the last gate.
-- Check the licenses of the inputs. Do not use the name of a living artist as a style.
-- Make small corrections by overpaint. See D4.
-- Characters: test run, climb, and crouch in B5. Use an A-pose in B8. Show the body without equipment.
+Part A improves the existing art direction and makes a tested style guide from it. It changes the art document, but not the budgets and not the export format. All later assets that fit this style guide start at part B.
 
 ### 3 Shape
 
@@ -360,7 +326,7 @@ Scripts that more than one skill uses are in `claude/scripts/`. `asset.sh` rende
 | `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md` | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the art document, and the asset sheet copies them |
 | `claude/conventions/3d-model-conventions.md` | Change the bone names in rule 9 to the Godot humanoid names |
 | `claude/conventions/blender-conventions.md` | Change rule 4: one asset has one `.blend` file for each step |
-| `claude/agents/art-director.md` | Change the texture examples (256, 512, 1024). Remove `assets.md`. The asset sheets are the asset list. Reference images can come from any source |
+| `claude/agents/art-director.md` | Change the texture examples (256, 512, 1024). Remove `assets.md`. The asset sheets are the asset list. Reference images of the reference list can come from any source |
 | `claude/agents/blender-artist.md`, `claude/agents/godot-dev.md` | Add the skills of the table "Agents". `blender-artist` reads the asset sheet and the references |
 | `claude/skills/write-requirements-doc/SKILL.md` | Reference images can come from any source |
 | `claude/skills/plan-story/SKILL.md` | One asset is one task. Permit `asset-pipeline` as the owner, with the reviewer `asset-reviewer` |

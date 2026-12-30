@@ -333,7 +333,7 @@ Goal: measure the effect of a clear input and a score.
 |---|---|---|---|
 | P3-1 | Not used. ComfyUI is now a part of P4-2 | | |
 | P3-2 | Not used. StableGen needs no ComfyUI MCP server | | |
-| P3-3 | Add the skill `asset-spec` with its step list, and the agent `concept-artist`. The skill `asset-concept` and its process prompts exist. Connect them to the agents | Suite | Main session |
+| P3-3 | Add the skill `asset-spec` with its step list, and the agent `concept-artist`. The skill `asset-concept` and the concept conventions exist. Connect them to the agents | Suite | Main session |
 | P3-4 | Add the skill `asset-review`, the review skills of specification, concept, and the finished asset (final list of TE1), and the agent `asset-reviewer` | Suite | Main session |
 | P3-5 | Add scripts: fixed renders, overlay, silhouette score, checks for mesh, UVs, and budgets | Suite | Main session |
 | P3-6 | Add the skill `asset-pipeline` with only these steps: specification, concept, current 3D creation, validation. Add the script for the status in the asset sheet | Suite | Main session |
