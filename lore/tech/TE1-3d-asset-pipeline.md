@@ -97,7 +97,7 @@ Hard-surface assets made by code can possibly come near this level. Organic asse
 
 ## Process
 
-A check follows each step. The list of a step is in the skill of that step. The details are in "Step lists".
+A check follows each step. The list of a step is in the review skill of that step, `asset-<step>-review`. The details are in "Step lists".
 
 | Step | Input | Output | Skill | Agent |
 |---|---|---|---|---|
@@ -174,7 +174,7 @@ The user makes the concept images with an external image generation service. No 
 
 In B5, the agent makes the Blender blockout. The user gives its renders to the service for the paintover. If the outlines of the reference sheet still do not match after 3 tries, the blockout controls the proportions, and the image controls only details and color.
 
-The steps of the user and the process prompts are in `claude/skills/asset-concept/`.
+The steps of the user, the process prompts, and the blockout are in `claude/conventions/asset-concept-conventions.md`.
 
 Source: [the brainstorm of the user](https://claude.ai/artifact/GGCx1JEpmmUQ4KQHhMLcU7).
 
@@ -316,21 +316,21 @@ The outputs of steps 3 to 9 are `blender/<asset name>/<step number>_<step>.blend
 | `blender-artist` | Change | Steps 3 to 7 | `asset-shape`, `asset-mesh`, `asset-uv`, `asset-bake`, `asset-texture`, `asset-template` | None. It has Blender |
 | `blender-animator` | New. It owns the files of steps 8 and 9 | Steps 8 and 9 | `asset-rig`, `asset-animate`, `asset-template` | Blender |
 | `godot-dev` | Change | Step 10 | `asset-godot` | None |
-| `asset-reviewer` | New | All gates and step 11. It changes no project file and writes only renders to `reports/`, as `tester` does | `asset-review`. It reads the list in the skill of the step | None. Its scripts run Blender in the background |
+| `asset-reviewer` | New | All gates and step 11. It changes no project file and writes only renders to `reports/`, as `tester` does | `asset-review` with the phase of the step | None. Its scripts run Blender in the background |
 | `tester` | Exists | Check in the game | None | None |
 
 Each new agent file has `effort: medium`, as all agent files have.
 
 ### Skills
 
-The suite needs 13 skills: the 11 skills in "Process" and these two:
+The suite needs the 11 skills in "Process", one review skill for each step, and these two:
 
 | Skill | Work |
 |---|---|
 | `asset-pipeline` | Used by the main session. Runs the steps, the gates, and the returns. It starts with the steps that exist and grows with each new step |
 | `asset-template` | Makes a template from an approved asset or from an MPFB base. The guided mode stops after each step for a user review and records the direction in the skill of that step |
 
-`asset-shape` holds several methods. `asset-review` holds the final list and the rules for scores. Each step skill holds its own list.
+`asset-shape` holds several methods. `asset-review` takes a phase and starts the review skill of that phase. It holds the report format. Each step has its own review skill with its list, so that a maker and a reviewer use the same one. `asset-final-review` holds the final list and the score scale.
 
 ### Scripts
 

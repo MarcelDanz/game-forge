@@ -1,6 +1,6 @@
 ---
 name: asset-spec
-description: Use this skill when you write, change, or check the asset sheet of a 3D asset in lore/art/assets/. It gives the format, an example, and the check list of the specification step.
+description: Use this skill when you write, change, or check the asset sheet of a 3D asset in lore/art/assets/. It gives the format, an example, and the rules of the specification step.
 ---
 
 # ASSET-SPEC
@@ -11,7 +11,7 @@ The asset sheet is the only place for the data of one asset, also for its status
 
 1. Read the design documents that name the asset, and the art documents.
 2. Write `lore/art/assets/<id>_<name>.md` in the format below, for example `AR5-A1_keeper.md`. The sheets are the asset list. Take the next free ID from the file names.
-3. Check the sheet with the list below.
+3. Check the sheet with the `asset-review` skill, phase `specification`.
 4. Report the sheet, and each value that the documents do not give.
 
 ## Format
@@ -62,12 +62,6 @@ Has watched the lamp for forty years. The sea air bleached the coat.
 
 Wrong: `- Cool gear.` No check can answer yes or no, and there is no reason.
 Right: `- A lamp in the left hand (because the player finds the keeper by its light).`
-
-## Check list of the step
-
-- Each field has a value. `template` can be empty.
-- Each must-have item has a reason.
-- The budgets are equal to the art document.
 
 ## Do
 

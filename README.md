@@ -151,7 +151,7 @@ Documents and the story are on `main`. Each story gets its own branch and worktr
 
 ## Concept images of 3D assets
 
-You make them in an image service, for example ChatGPT. Follow [claude/skills/asset-concept/guide.md](claude/skills/asset-concept/guide.md) step by step. In a game project, the file is `.claude/skills/asset-concept/guide.md`.
+You make them in an image service, for example ChatGPT. Follow [claude/conventions/asset-concept-conventions.md](claude/conventions/asset-concept-conventions.md) step by step. In a game project, the file is `.claude/conventions/asset-concept-conventions.md`.
 
 ## Reference images
 

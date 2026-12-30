@@ -331,7 +331,7 @@ Goal: measure the effect of a clear input and a score.
 | P3-1 | Not used. ComfyUI is now a part of P4-2 | | |
 | P3-2 | Not used. StableGen needs no ComfyUI MCP server | | |
 | P3-3 | Add the skill `asset-spec` with its step list, and the agent `concept-artist`. The skill `asset-concept` and its process prompts exist. Connect them to the agents | Suite | Main session |
-| P3-4 | Add the skill `asset-review` with the final list of TE1, and the agent `asset-reviewer` | Suite | Main session |
+| P3-4 | Add the skill `asset-review`, the review skills of specification, concept, and the finished asset (final list of TE1), and the agent `asset-reviewer` | Suite | Main session |
 | P3-5 | Add scripts: fixed renders, overlay, silhouette score, checks for mesh, UVs, and budgets | Suite | Main session |
 | P3-6 | Add the skill `asset-pipeline` with only these steps: specification, concept, current 3D creation, validation. Add the script for the status in the asset sheet | Suite | Main session |
 | P3-7 | Change the other files that TE1 lists for assets: `art-director`, `blender-artist`, `write-requirements-doc`, `plan-story`, `next-task`, `orchestration-conventions`. The method of `blender-artist` does not change | Suite | Main session |
@@ -382,7 +382,7 @@ Goal: measure all steps of TE1 without a template.
 | P4-10 | Compare B3 with the stored runs | User | User |
 | P4-11 | Test the texturing step three times, in this sequence: ComfyUI with StableGen (B3), Blender only, Krita MCP. Keep the best method. If it is not ComfyUI, remove its setup | Run, User | Main session, user |
 
-- Build the skills in step order. Each new skill brings its step list. Add it at once to `asset-pipeline` and to the agent file that TE1 names, with its MCP tools. The new steps replace the current 3D creation part by part.
+- Build the skills in step order. Each new skill brings its review skill, `asset-<step>-review`. Add it at once to `asset-pipeline` and to the agent file that TE1 names, with its MCP tools. The new steps replace the current 3D creation part by part.
 - Test each skill with the output of the step before it, in a run session. The user can also ask for a full benchmark run after one new step, to measure its effect alone.
 - Default shape method: build the parts with primitives and the skin modifier, remesh, and fit them to the silhouettes. The point-cloud idea of the user waits for phase 6.
 - The retopology without a template can fail. Do not hide it with manual work. B3 then does not pass, and nothing is stored or frozen.
