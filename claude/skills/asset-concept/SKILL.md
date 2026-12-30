@@ -11,15 +11,15 @@ The user makes the images in an external image service. You do not send anything
 
 1. Find the step: look at the images in `lore/art/style/` or `lore/art/assets/<id>/`.
 2. Do only the work of that step that the guide gives to Claude.
-3. Tell the user the next step of the guide, and the prompt and the files that they need for it.
+3. Report the next step of the guide, and the prompt and the files that the user needs for it.
 
 ## Asset prompt (B1)
 
 One prompt for each asset. It describes the whole asset and its style, because the image service cannot read the project.
 
-Build it from the asset sheet `lore/art/assets/<id>.md` and the style guide. The sheet is the only place for the data of the asset. If the prompt needs a value that the sheet does not have, add it to the sheet first. Do not save the prompt as a second source.
+Build it from the asset sheet `lore/art/assets/<id>_<name>.md` and the style guide. The sheet is the only place for the data of the asset. If the prompt needs a value that the sheet does not have, add it to the sheet first. Do not save the prompt as a second source.
 
-No asset sheet: write it first, with these fields (name, class, height, camera distance, function, story, must-have items with reasons).
+No asset sheet: it comes first. `art-director` writes it with the `asset-spec` skill.
 
 ```text
 Asset: <name>, <class>. Height <height> m. Seen in the game from <distance> m.

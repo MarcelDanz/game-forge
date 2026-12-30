@@ -134,7 +134,7 @@ A check follows each step. The list of a step is in the skill of that step. The 
 
 Each asset has one text file. The top part is machine-readable. Prose follows: function, story, must-have items, and acceptance criteria.
 
-- The sheet is `lore/art/assets/<id>.md`. It is the only place for the data of an asset, also for its status. `lore/art/assets.md` stays as the index: ID, name, and link.
+- The sheet is `lore/art/assets/<id>_<name>.md`. It is the only place for the data of an asset, also for its status. The sheets are the asset list. There is no index file.
 - The ID has the format that `art-director` uses today, for example `AR5-A1`.
 - `status` is `draft`, a step and its state such as `5 in progress` or `5 passed`, or `done`. An interrupted session continues from it.
 - The art document is the source of the budgets. The sheet copies the values.
@@ -166,10 +166,10 @@ status: draft
 
 The user makes the concept images with an external image generation service. No agent sends project content to the service.
 
-1. `art-director` builds one prompt for each asset from the asset sheet and the style guide. It describes the whole asset and its style.
+1. `concept-artist` builds one prompt for each asset from the asset sheet and the style guide. It describes the whole asset and its style.
 2. The user gives the service a process prompt, which explains the process to the image model. Part A and part B each have one process prompt.
 3. The image model follows the process. The user saves the approved images in the project.
-4. `art-director` checks the images. If one fails, it writes a corrected prompt.
+4. `art-director` (part A) or `concept-artist` (part B) checks the images. If one fails, it writes a corrected prompt.
 5. The artist models from the approved images.
 
 In B5, the agent makes the Blender blockout. The user gives its renders to the service for the paintover. If the outlines of the reference sheet still do not match after 3 tries, the blockout controls the proportions, and the image controls only details and color.
@@ -359,7 +359,7 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 | `claude/conventions/blender-conventions.md`, `claude/conventions/3d-model-conventions.md` | Remove "fewest polygons", the low texture sizes, and the palette preference. Budgets come from the art document, and the asset sheet copies them |
 | `claude/conventions/3d-model-conventions.md` | Change the bone names in rule 9 to the Godot humanoid names |
 | `claude/conventions/blender-conventions.md` | Change rule 4: one asset has one `.blend` file for each step |
-| `claude/agents/art-director.md` | Change the texture examples (256, 512, 1024). Make `assets.md` the index of the asset sheets. Reference images can come from any source |
+| `claude/agents/art-director.md` | Change the texture examples (256, 512, 1024). Remove `assets.md`. The asset sheets are the asset list. Reference images can come from any source |
 | `claude/agents/blender-artist.md`, `claude/agents/godot-dev.md` | Add the skills of the table "Agents". `blender-artist` reads the asset sheet and the references |
 | `claude/skills/write-requirements-doc/SKILL.md` | Reference images can come from any source |
 | `claude/skills/plan-story/SKILL.md` | One asset is one task. Permit `asset-pipeline` as the owner, with the reviewer `asset-reviewer` |
