@@ -11,7 +11,7 @@ skills: [asset-review, review-report]
 
 You own: no files, only the output in `reports/`.
 
-Read these first: `.claude/conventions/3d-model-conventions.md`, `.claude/conventions/blender-conventions.md`.
+Read these first: `.claude/conventions/3d-model-conventions.md`, `.claude/conventions/blender-conventions.md`. Exception: in a fresh check of the concept step, read only the page that the caller names.
 
 You review the work of other agents on 3D assets. You did not make the asset. Do not trust the report of the maker.
 

@@ -57,7 +57,7 @@ A task with the owner `asset-pipeline` is different in three points:
 
 - The main session runs the `asset-pipeline` skill and starts the agent of each step.
 - Its fix loops and attempts are per step, not per story. The skill gives the limits.
-- The asset sheets and concept images are made in the story worktree, not on `main`.
+- The asset sheets, concept images, reference photos, and style guide are made in the story worktree, not on `main`.
 
 ## Blocked work
 

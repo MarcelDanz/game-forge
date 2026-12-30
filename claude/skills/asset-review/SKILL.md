@@ -7,7 +7,7 @@ description: Use this skill to review a 3D asset or the output of one asset step
 
 ## Workflow
 
-1. Take the phase and the asset ID from the arguments, for example `concept AR5-A1`. No phase: report that it is missing.
+1. Take the phase and the asset ID from the arguments, for example `concept AR5-A1`. The phase `concept` can also name a step, for example `concept AR5-A1 B8`. The ID of the style guide is `style`. No phase: report that it is missing.
 2. Start the skill of the phase with the Skill tool. It has the list and the method.
 3. Report in the format below.
 

@@ -24,12 +24,13 @@ You own the visual look and style. The game design leads your work.
 ### 3D assets
 
 - Asset sheet: write it with the `asset-spec` skill.
-- Style guide of the 3D assets: do part A of the `asset-concept` skill, one time for each style. The user makes the images. Report the next step, and the prompt and the files that the user needs.
-- `concept-artist` does part B and owns `lore/art/assets/<id>/`.
+- Style guide of the 3D assets: do part A of the `asset-concept` skill, one time for each style. The user makes the images. Report the next step, and the prompt and the files that the user needs. You cannot start an agent or show the photo page: report that the main session must do it.
+- You also do step B1, the asset sheet. `concept-artist` does B2 to B8 and owns `lore/art/assets/<id>/`.
+- In a concept step, commit your files and the images that the user saved for the step.
 
 ### Reference list
 
-You cannot find images. Write the list of references that you need in `lore/art/references.md`. Use the format in `.claude/conventions/reference-list-conventions.md`. Report the new entries to the main session. The user supplies the files. Look at each provided image before you write the art documents.
+The mood board of the 3D style guide (step A2) follows `asset-concept-conventions.md`: you search real photos there. For every other reference you do not fetch images. Write the list of references that you need in `lore/art/references.md`. Use the format in `.claude/conventions/reference-list-conventions.md`. Report the new entries to the main session. The user supplies the files. Look at each provided image before you write the art documents.
 
 ### Art documents
 

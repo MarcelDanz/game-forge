@@ -5,13 +5,13 @@
 - Commit only when the build passes and all tests pass.
 - Never commit unfinished work.
 - Make one commit for one logical change. 
-- Each agent commits the files that it creates or changes. The main session does not commit. The only exceptions: the script `task.sh` commits a status change in `saga/`, and `asset-status.sh` commits the status of an asset sheet.
+- Each agent commits the files that it creates or changes. In a concept step of a 3D asset, the agent also commits the images that the user saved for the step. The main session does not commit. The only exceptions: the script `task.sh` commits a status change in `saga/`, and `asset-status.sh` commits the status of an asset sheet.
 - Commit the `.import` and `.uid` files that Godot makes for your files.
 - Never commit a secret, such as a key, a token, or a `.env` file.
 
 ## Branches and worktrees
 
-- Documents and story files (`lore/`, `saga/`) are committed on `main`. Exception: the asset sheets and concept images of an asset task are committed on the story branch.
+- Documents and story files (`lore/`, `saga/`) are committed on `main`. Exception: the asset sheets, concept images, reference photos, and style guide of an asset task are committed on the story branch.
 - Each feature (one story) has its own branch and its own worktree. All other work happens there. Never commit game code on `main`.
 - Name the branch `<type>/<short-name>`. Example: `feat/player-dash`. A second and a third attempt get `-2` and `-3`.
 - The worktree is `.claude/worktrees/<short-name>`. Only `.claude/scripts/story.sh` makes and removes it.
