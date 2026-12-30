@@ -289,6 +289,7 @@ For each clip: make several candidates, retarget, lock the feet, close the loop,
 | Numbers | The number checks of the final list, by script |
 | Visual | Fixed cameras beside the references. Scores of 1 to 5 of the final list |
 | In game | Turntable, all clips, gameplay distance, frame time |
+| Load test | The last test: the exported files load into a Godot scene without an error (`asset.sh load`). After it, the asset is ready to use |
 
 Calibrate the reviewer with good and bad examples. A failure names the step to return to.
 

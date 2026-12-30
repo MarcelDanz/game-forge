@@ -61,6 +61,9 @@ Reason: The user decided this.
 TE2-R11: If B1 or B2 fails, stop and ask the user.
 Reason: Without B1 no baseline exists. Without B2 no frozen inputs exist.
 
+TE2-R12: A run ends with the reviewed assets. It builds no scene and no game tests in Godot. The last test of the asset creation loads the exported files into a scene in Godot, without an error (`asset.sh load`). After it, the asset is ready to use.
+Reason: The benchmark compares how the assets are made. Their use in a game is not a part of the comparison.
+
 ## Folders
 
 | Path | Content | Committed here |
@@ -289,10 +292,10 @@ Goal: measure the current process, and give the user a tool to compare runs.
 | P2-6 | Copy the technical document to `benchmark/inputs/phase-2/`. Commit. Set the tag `clean` in the workspace | Suite | Main session |
 | P2-7 | Run B1, story plan | Run | `planner` |
 | P2-8 | Run B1, character, props, and clips | Run | `blender-artist`, review by `art-director` |
-| P2-9 | Run B1, scene in Godot and tests | Run | `godot-dev`, `godot-reviewer`, `tester` |
+| P2-9 | Not used. The benchmark measures the creation of assets, not their use in the game (TE2-R12) | | |
 | P2-10 | Store B1 in `benchmark/runs/B1/`. Commit | Suite | Main session |
 
-P2-7 to P2-9 are step 6 of "Steps of a run". The other steps also apply.
+P2-7 and P2-8 are step 6 of "Steps of a run". The other steps also apply.
 
 The asset creation does not change. The old conventions stay. B1 uses no reference images, so that it measures the current agent.
 
@@ -338,9 +341,9 @@ Goal: measure the effect of a clear input and a score.
 | P3-8 | Calibrate the reviewer with B1, copies of B1 with deliberate errors, and scores from the user | Score | `asset-reviewer`, user |
 | P3-9 | Run B2, story plan: one task for each asset (character, then each prop) | Run | `planner` |
 | P3-10 | Run B2, asset tasks | Run | Main session with `asset-pipeline`. It starts `art-director`, `concept-artist`, `blender-artist`, and `asset-reviewer` |
-| P3-11 | Run B2, scene in Godot and tests | Run | `godot-dev`, `godot-reviewer`, `tester` |
+| P3-11 | Not used (TE2-R12) | | |
 | P3-12 | Store B2. Freeze the changed art file, the asset sheets, and the references in `benchmark/inputs/phase-3/`. Set `status` in the frozen sheets to `2 passed`, so that later runs start at step 3. Commit | Suite | Main session |
-| P3-13 | Run B2x with the same suite commit as B2 and the frozen inputs. `asset-pipeline` starts at the 3D creation. Only `blender-artist` has `effort: xhigh`. Store B2x | Run, Suite | As P3-9 to P3-11, without `art-director` and `concept-artist` |
+| P3-13 | Run B2x with the same suite commit as B2 and the frozen inputs. `asset-pipeline` starts at the 3D creation. Only `blender-artist` has `effort: xhigh`. Store B2x | Run, Suite | As P3-9 and P3-10, without `art-director` and `concept-artist` |
 | P3-14 | Score B1 one time. Make its fixed renders first | Score | `asset-reviewer` |
 | P3-15 | Compare B1, B2, and B2x | User | User |
 
@@ -377,7 +380,7 @@ Goal: measure all steps of TE1 without a template.
 | P4-5 | Add the agent `blender-animator`, then `asset-rig` and `asset-animate`, one at a time | Suite | Main session |
 | P4-6 | Add `asset-godot` to the skills and to `godot-dev` | Suite | Main session |
 | P4-7 | Change `claude/install.sh` and `README.md` for the new tools | Suite | Main session |
-| P4-8 | Run B3 with all agents at `medium` and the inputs of `phase-3/`. Store B3 | Run, Suite | `planner` for one task for each asset. Main session with `asset-pipeline`, which starts the agents of steps 3 to 11 of TE1. Then `godot-reviewer` and `tester` |
+| P4-8 | Run B3 with all agents at `medium` and the inputs of `phase-3/`. Store B3 | Run, Suite | `planner` for one task for each asset. Main session with `asset-pipeline`, which starts the agents of steps 3 to 11 of TE1. |
 | P4-9 | As part of the storage of B3, freeze each step output in `benchmark/inputs/phase-4/`. Commit | Suite | Main session |
 | P4-10 | Compare B3 with the stored runs | User | User |
 | P4-11 | Test the texturing step three times, in this sequence: ComfyUI with StableGen (B3), Blender only, Krita MCP. Keep the best method. If it is not ComfyUI, remove its setup | Run, User | Main session, user |
