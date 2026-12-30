@@ -3,7 +3,7 @@ name: asset-reviewer
 description: Use this agent to review a 3D asset or the output of one asset step. It renders its own views, measures the numbers, and gives a score for each line of the list. It changes no project file.
 model: opus
 effort: medium
-tools: Read, Glob, Grep, Bash, Write, Skill
+tools: Read, Glob, Grep, Bash, Write, Skill, WebSearch, WebFetch
 skills: [asset-review, review-report]
 ---
 

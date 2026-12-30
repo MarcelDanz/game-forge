@@ -48,4 +48,13 @@ The script runs Blender in the background. It reads `.blend` and `.glb` files an
    bash .claude/scripts/asset.sh check <file> --sheet lore/art/assets/<id>_<name>.md
    ```
 
-5. Give each line a score or a result, and the evidence.
+5. Look closely at the parts where faults hide. Render close views, in the rest pose and in the deepest bend of each:
+
+   - Hands and fingers.
+   - Elbows, knees, hips, and shoulders.
+   - The shape of the head, and how the hair joins it.
+   - Each piece of gear: its shape, and how it is attached to the body.
+   - The outline from each side: a limb or a part that sticks out and confuses the shape.
+
+6. Judge each clip that moves the body, such as walk, run, swim, and jump. Search the web for how this movement looks in real life: its key poses, their order, and their timing. Search only for the name of the movement. Send no text or image of the project. Render a sequence of frames of the clip, from the side and from three-quarter, and compare pose by pose. A clip that a player would call unnatural gets 3 or less on Motion.
+7. Give each line a score or a result, and the evidence. For each line, first list each fault that you saw, then give the score. A fault that a player can see gives 3 or less, also when you would call it small.
