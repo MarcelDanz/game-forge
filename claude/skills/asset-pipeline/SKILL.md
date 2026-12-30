@@ -53,11 +53,23 @@ Part A runs only when the art documents have no AI style block.
 | `changes needed`, the cause is an earlier step | Reset to before that step, and do it again |
 | `not assessed` | Stop. Tell the user what did not run |
 
-The review of step 3 is also step 11. After the user approves the asset, set step 3 and step 11 to `passed`, then:
+The review of step 3 is also step 11.
+
+## Load test
+
+This is the last test of an asset. After the user approves the asset, load its files into a scene. Run it in the worktree, with each `.glb` of the asset:
+
+```bash
+bash .claude/scripts/asset.sh load assets/models/keeper.glb
+```
+
+- Pass: the asset is ready to use in the game. Set step 3 and step 11 to `passed`, then set the asset to `done`:
 
 ```bash
 bash .claude/scripts/asset-status.sh done lore/art/assets/AR5-A1_keeper.md
 ```
+
+- Fail: run a fix loop with `blender-artist` and the error lines. Then review the asset and run the load test again.
 
 The status of step 1 needs the sheet. Set it after `art-director` made the sheet.
 
