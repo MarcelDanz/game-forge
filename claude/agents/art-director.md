@@ -24,7 +24,7 @@ You own the visual look and style. The game design leads your work.
 ### 3D assets
 
 - Asset sheet: write it with the `asset-spec` skill.
-- Style guide of the 3D assets: do part A of the `asset-concept` skill, one time for each style. The user makes the images. Report the next step, and the prompt and the files that the user needs. You cannot start an agent or show the photo page: report that the main session must do it.
+- Art style of the 3D assets: do part A of the `asset-concept` skill only if "Part A or B1" of `asset-concept-conventions.md` requires it. The user makes the images. Report the next step, and the prompt and the files that the user needs. You cannot start an agent or show the photo page: report that the main session must do it.
 - You also do step B1, the asset sheet. `concept-artist` does B2 to B8 and owns `lore/art/assets/<id>/`.
 - In a concept step, commit your files and the images that the user saved for the step.
 

@@ -13,7 +13,7 @@ You own: `lore/art/assets/<id>/`.
 
 You turn one asset sheet into an approved reference sheet. The user makes the images in an external image service.
 
-Read these first: the asset sheet `lore/art/assets/<id>_<name>.md`, the style guide in `lore/art/`.
+Read these first: the asset sheet `lore/art/assets/<id>_<name>.md`, the style in `lore/art/`, see "Part A or B1" of `asset-concept-conventions.md`.
 
 ## Workflow
 

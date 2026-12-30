@@ -2,7 +2,7 @@
 
 The concept process of a 3D asset, from an idea to art that a modeler can use without guesses. This file is the only description of the process.
 
-Part A sets one style for the full game. Do it one time. Part B designs one asset. Repeat it for each important asset. The process stops at finished reference sheets.
+Part A finds one art style for the full game. A project that has a style does not run it, see [Part A or B1](#part-a-or-b1). Part B designs one asset. Repeat it for each important asset. The process stops at finished reference sheets.
 
 | Step | Question |
 |---|---|
@@ -20,6 +20,27 @@ Part A sets one style for the full game. Do it one time. Part B designs one asse
 | B8 Reference sheet | Can someone build it? |
 
 The example images are simple drawings and 3D renders. They show the function of each step, not the final image quality.
+
+## Part A or B1
+
+Decide this before the first concept step. The project has an art style if an art document `lore/art/AR<n>-<name>.md` has one of these:
+
+- The line `Status: accepted` at its top, and a section `## Style`.
+- A section `## Style guide` with `Status: approved`.
+
+**The project has a style:** start at B1. Do no step of part A, also if no step of part A is passed.\
+**The project has no style, or the user wants to find a new one:** run part A.
+
+Part B uses these sources for the results of part A:
+
+| Part B needs | Part A ran | Part A did not run |
+|---|---|---|
+| Style guide | `## Style guide` | `## Style` and the other look rules of the same document, such as colors and materials |
+| AI style block | In the style guide | Claude writes the `Style:` line of each prompt from these rules. It adds no trait, names no work or artist, and does not save the line |
+| Style anchors | `A3_anchor<n>.png` | The images that the art document names as style images. None: upload no anchors, and put the `Style:` line into each prompt that would attach them |
+| Never list | The A1 page and the style guide | What the art document forbids. Nothing: leave out the `Never:` line |
+
+If a prompt needs a value that these sources do not give, ask the user. Do not invent it.
 
 ## How the steps run
 
@@ -199,7 +220,7 @@ Part B goes from many cheap options to one exact design. Use a new chat of the i
 
 ### B1. Brief
 
-**Input:** The game design documents and the approved style guide.\
+**Input:** The game design documents and the style guide.\
 **Output:** The asset sheet `lore/art/assets/<id>_<name>.md`. It is the only place for the data of the asset.
 
 1. Claude: writes the sheet with the `asset-spec` skill: function before appearance, story, size, must-have items, moving parts, and the concept path (`full` or `simple`), see [Differences by asset type](#differences-by-asset-type).

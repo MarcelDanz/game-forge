@@ -18,7 +18,7 @@ Only the main session uses this skill. It orchestrates. It does no project work.
 
 The steps 4 to 10 do not exist yet. Step 3 makes the full model.
 
-Part A runs only when no art document has a style guide with `Status: approved`.
+Before step 2, decide if part A runs, as "Part A or B1" of `.claude/conventions/asset-concept-conventions.md` says.
 
 ## Workflow of one step
 

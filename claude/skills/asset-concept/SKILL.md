@@ -9,7 +9,7 @@ The user makes the images in an external image service. You do not send anything
 
 ## Workflow
 
-1. The main session names the step. Look at the files of the earlier steps. After a failed attempt, first move the files of the step to `old/<date>-<step>/`.
+1. The main session names the step. Part A runs only to find an art style: if the project has one, start at B1, see "Part A or B1" of the conventions. Look at the files of the earlier steps. After a failed attempt, first move the files of the step to `old/<date>-<step>/`.
 2. Do only the actions that this step gives to Claude. Stop at the next action of the user or the main session, and report it.
 3. At the gate, check the result with the `asset-review` skill, phase `concept`.
 4. Commit your files and the images that the user saved. Report if the gate is passed, failed, or waits, and the prompt, the files to upload, and the file names to save.
