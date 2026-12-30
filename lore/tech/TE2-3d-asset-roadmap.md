@@ -328,9 +328,9 @@ Goal: measure the effect of a clear input and a score.
 
 | ID | Work | Session | Owner |
 |---|---|---|---|
-| P3-1 | Postponed until a step needs it. B2 does not need it. Install ComfyUI and its MCP server. Get the models SDXL and Qwen-Image-Edit 2511 | Suite | Main session, user approves |
-| P3-2 | Postponed with P3-1. Add the MCP server to `claude/.mcp.json` and allow it in `claude/settings.json` | Suite | Main session, user |
-| P3-3 | Add the skills `asset-spec` and `asset-concept` with their step lists, and the agent `concept-artist` | Suite | Main session |
+| P3-1 | Not used. ComfyUI is now a part of P4-2 | | |
+| P3-2 | Not used. StableGen needs no ComfyUI MCP server | | |
+| P3-3 | Add the skill `asset-spec` with its step list, and the agent `concept-artist`. The skill `asset-concept` and its process prompts exist. Connect them to the agents | Suite | Main session |
 | P3-4 | Add the skill `asset-review` with the final list of TE1, and the agent `asset-reviewer` | Suite | Main session |
 | P3-5 | Add scripts: fixed renders, overlay, silhouette score, checks for mesh, UVs, and budgets | Suite | Main session |
 | P3-6 | Add the skill `asset-pipeline` with only these steps: specification, concept, current 3D creation, validation. Add the script for the status in the asset sheet | Suite | Main session |
@@ -345,7 +345,6 @@ Goal: measure the effect of a clear input and a score.
 | P3-15 | Compare B1, B2, and B2x | User | User |
 
 - `asset-pipeline` makes the asset sheet and the references in the asset task, in the story worktree.
-- B2 does not use ComfyUI (user decision). Before P3-3, decide how the concept step gets its reference images without it.
 - Concept part A runs only in B2 and only in the character task, because the character is the first asset of the style. The props start at part B. The style difference between B1 and B2 is a part of the measured improvement.
 - Part A changes the art file, but not the budgets and not the export format.
 - The user decided that only `blender-artist` gets `xhigh` in B2x.
@@ -372,7 +371,7 @@ Goal: measure all steps of TE1 without a template.
 | ID | Work | Session | Owner |
 |---|---|---|---|
 | P4-1 | Change the Blender and 3D model conventions and the texture examples in `art-director`, as TE1 says | Suite | Main session |
-| P4-2 | Install StableGen, QRemeshify, and Instant Meshes. Connect StableGen to the ComfyUI of P3-1. Check the licenses | Suite | Main session, user approves |
+| P4-2 | Install StableGen, QRemeshify, and Instant Meshes. Install ComfyUI and the StableGen models as in `README.md`, and connect StableGen to it. Check the licenses | Suite | Main session, user approves |
 | P4-3 | Review the code of the Kimodo port and the license of its weights. Then install it | Suite | Main session, user approves |
 | P4-4 | Add `asset-shape`, `asset-mesh`, `asset-uv`, `asset-bake`, `asset-texture`, one at a time | Suite | Main session |
 | P4-5 | Add the agent `blender-animator`, then `asset-rig` and `asset-animate`, one at a time | Suite | Main session |
@@ -381,6 +380,7 @@ Goal: measure all steps of TE1 without a template.
 | P4-8 | Run B3 with all agents at `medium` and the inputs of `phase-3/`. Store B3 | Run, Suite | `planner` for one task for each asset. Main session with `asset-pipeline`, which starts the agents of steps 3 to 11 of TE1. Then `godot-reviewer` and `tester` |
 | P4-9 | As part of the storage of B3, freeze each step output in `benchmark/inputs/phase-4/`. Commit | Suite | Main session |
 | P4-10 | Compare B3 with the stored runs | User | User |
+| P4-11 | Test the texturing step three times, in this sequence: ComfyUI with StableGen (B3), Blender only, Krita MCP. Keep the best method. If it is not ComfyUI, remove its setup | Run, User | Main session, user |
 
 - Build the skills in step order. Each new skill brings its step list. Add it at once to `asset-pipeline` and to the agent file that TE1 names, with its MCP tools. The new steps replace the current 3D creation part by part.
 - Test each skill with the output of the step before it, in a run session. The user can also ask for a full benchmark run after one new step, to measure its effect alone.
@@ -429,7 +429,7 @@ Done when:
 
 ### Phase 6: Experiments
 
-Not planned yet. The first ideas are the shape experiments in TE1, and an overpaint with ChatGPT that the user does by hand.
+Not planned yet. The first ideas are the shape experiments in TE1, and more work on the concept process with the external image service.
 
 ## Risks (guess)
 

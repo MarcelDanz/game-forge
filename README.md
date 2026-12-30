@@ -7,6 +7,7 @@ A Claude suite for developing video games.
 - Claude Code
 - Godot >=4.7
 - Blender >=5.1 (only for 3D work)
+- ComfyUI (only for the concept images of 3D work, see "ComfyUI")
 - `jq` (the hooks need it)
 - Git LFS
 - `uv` (installs `gdtoolkit` and runs the Blender MCP server)
@@ -67,6 +68,42 @@ Do the steps for your system. Then install the suite in your game project.
 
    The Blender MCP server has tools that run Blender in the background (`..._for_cli`). They are not tested on a server. The add-on in a Blender window needs a display.
 
+### ComfyUI (macOS)
+
+ComfyUI is only for the texturing step of the 3D asset pipeline (StableGen, phase 4 of TE2). Concept images come from an external image service. The install and the start flags are tested on an M1 Max with 32 GB. The StableGen model install is not tested yet. The models need approximately 30 GB of disk space.
+
+1. Install ComfyUI and its command line tools. The workspace is `~/comfy/ComfyUI`. If the installer asks for the GPU, select Apple Silicon. You need `uv` from step 1 of "macOS". If the shell says `command not found: uv`, add Homebrew to the path, then add the same line to `~/.zprofile`:
+
+   ```bash
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+   Then install. `uv tool update-shell` puts `comfy` on the path. Open a new shell after it:
+
+   ```bash
+   uv tool update-shell
+   uv tool install "comfy-cli>=1.14.0"
+   comfy --workspace="$HOME/comfy/ComfyUI" install
+   comfy set-default ~/comfy/ComfyUI
+   ```
+
+2. Install the models and nodes for StableGen with its installer. Package 4 has the SDXL checkpoint (RealVisXL V5.0), IPAdapter, CLIP Vision, the depth ControlNet, the SDXL Lightning LoRA, and the PBR map nodes. Some PBR models download at first use. Run with `--dry-run` first, and read the licenses:
+
+   ```bash
+   git clone https://github.com/sakalond/StableGen ~/comfy/StableGen
+   python3 ~/comfy/StableGen/installer.py ~/comfy/ComfyUI --python ~/comfy/ComfyUI/.venv/bin/python --packages 4 --dry-run
+   ```
+
+   Then run the last command again without `--dry-run`. Install the StableGen add-on in Blender as its README says.
+
+3. Start ComfyUI before you use StableGen. Keep the VAE in FP32. Do not use `--fp16-vae` or `--fp16-unet`, because the images are then black:
+
+   ```bash
+   comfy launch --background -- --fp32-vae
+   ```
+
+   Stop it with `comfy stop`.
+
 ### Install the suite in a game project
 
 1. Clone this repository.
@@ -111,6 +148,10 @@ For pull requests, the project needs a GitHub remote and the `gh` command.
 ## How a story runs
 
 Documents and the story are on `main`. Each story gets its own branch and worktree in `.claude/worktrees/`. All tasks run there. When all reviews pass, the branch is pushed, a pull request is opened, and the worktree is removed. You merge the pull request. A story that fails is thrown away and started again, at most three times.
+
+## Concept images of 3D assets
+
+You make them in an image service, for example ChatGPT. Follow [claude/skills/asset-concept/guide.md](claude/skills/asset-concept/guide.md) step by step. In a game project, the file is `.claude/skills/asset-concept/guide.md`.
 
 ## Reference images
 

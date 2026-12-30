@@ -164,6 +164,18 @@ status: draft
 
 ### 2 Concept
 
+The user makes the concept images with an external image generation service. No agent sends project content to the service.
+
+1. `art-director` builds one prompt for each asset from the asset sheet and the style guide. It describes the whole asset and its style.
+2. The user gives the service a process prompt, which explains the process to the image model. Part A and part B each have one process prompt.
+3. The image model follows the process. The user saves the approved images in the project.
+4. `art-director` checks the images. If one fails, it writes a corrected prompt.
+5. The artist models from the approved images.
+
+In B5, the agent makes the Blender blockout. The user gives its renders to the service for the paintover. If the outlines of the reference sheet still do not match after 3 tries, the blockout controls the proportions, and the image controls only details and color.
+
+The steps of the user and the process prompts are in `claude/skills/asset-concept/`.
+
 Source: [the brainstorm of the user](https://claude.ai/artifact/GGCx1JEpmmUQ4KQHhMLcU7).
 
 Part A runs one time for each style, for the first asset. It improves the existing art direction and makes a tested style guide from it. It changes the art document, but not the budgets and not the export format. All later assets that fit this style guide use it and start at part B.
@@ -185,7 +197,7 @@ Part B, for each important asset:
 | B4 Sketches | Sketches in three grays | The brief explains the selection |
 | B5 Volume check | Blender blockout, fixed cameras, orthographic front, side, and back, gray renders, AI paintover | All views agree. Moving parts work |
 | B6 Color | 3 to 4 versions, made by edits of the approved image | Obeys A4. The focus is clear in gray |
-| B7 Final concept | Three-quarter view | No design question is open |
+| B7 Final concept | Three-quarter view from the front | No design question is open |
 | B8 Reference sheet | Flat light, plain background, no perspective, one baseline, scale, materials, close-ups. Overlay check at 50% on the B5 renders | An agent with a clean context can describe the back, the inside, and the size |
 
 - The images and the blockout are in `lore/art/assets/<id>/`.
@@ -234,7 +246,8 @@ Bake from high to low with a cage in Cycles, one part at a time. Maps: normal, o
 
 ### 7 Texture and material
 
-- Use the Blender add-on [StableGen](https://github.com/sakalond/StableGen) with the same ComfyUI server as step 2. AI projects images from several views and estimates the PBR maps.
+- Use the Blender add-on [StableGen](https://github.com/sakalond/StableGen) with a local ComfyUI server and an SDXL checkpoint. AI projects images from several views and estimates the PBR maps. See D2.
+- Test three methods, in this sequence: ComfyUI with StableGen, then Blender only, then the Krita MCP. Compare the results, and keep the best one. If the ComfyUI results are bad, remove ComfyUI.
 - Make wear and dirt from the baked maps.
 - Video memory: about 8 GB for SDXL, 16 GB or more for larger models. SDXL should fit on the Mac of the user.
 - StableGen lists macOS on Apple Silicon as supported. It prefers an NVIDIA GPU.
@@ -298,8 +311,8 @@ The outputs of steps 3 to 9 are `blender/<asset name>/<step number>_<step>.blend
 
 | Agent | State | Work | New skills | New MCP tools |
 |---|---|---|---|---|
-| `art-director` | Change | Step 1, A1 to A4 | `asset-spec`, `asset-concept` | ComfyUI |
-| `concept-artist` | New. It owns `lore/art/assets/<id>/` | Step 2, part B | `asset-concept` | ComfyUI, Blender |
+| `art-director` | Change | Step 1, A1 to A4 | `asset-spec`, `asset-concept` | None |
+| `concept-artist` | New. It owns `lore/art/assets/<id>/` | Step 2, part B | `asset-concept` | Blender |
 | `blender-artist` | Change | Steps 3 to 7 | `asset-shape`, `asset-mesh`, `asset-uv`, `asset-bake`, `asset-texture`, `asset-template` | None. It has Blender |
 | `blender-animator` | New. It owns the files of steps 8 and 9 | Steps 8 and 9 | `asset-rig`, `asset-animate`, `asset-template` | Blender |
 | `godot-dev` | Change | Step 10 | `asset-godot` | None |
@@ -335,7 +348,6 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 | Part | State | Note |
 |---|---|---|
 | Blender MCP | Exists | |
-| [ComfyUI local MCP](https://comfyui-wiki.com/en/news/2026-08-11-comfy-mcp-local-server) | New | See D2 |
 | Blender add-ons | New | MPFB, StableGen, Rigify, QRemeshify |
 | Instant Meshes, Kimodo Mac port | New | |
 | Godot command line | Exists | No MCP |
@@ -354,7 +366,6 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 | `claude/skills/next-task/SKILL.md` | For the owner `asset-pipeline`, the main session runs this skill and starts no owner agent |
 | `claude/rules/orchestration-conventions.md` | Add this exception for asset tasks. The asset sheets and concept images are made in the story worktree, not on `main` |
 | `claude/install.sh`, `README.md` | Add the setup of the add-ons and ComfyUI |
-| `claude/.mcp.json` | Add the ComfyUI MCP server |
 | `claude/settings.json` | The user allows the new MCP server |
 
 ## Decisions
@@ -368,12 +379,11 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 
 ### D2: ComfyUI runs locally
 
-- Context: Steps 2 and 7 need an image model.
-- Decision: Run ComfyUI locally. It is free, open source (GPL-3.0), and supports Apple Silicon. Use a smaller model, such as SDXL, for exploration (thumbnails, style tests). Use Qwen-Image-Edit 2511 (reported Apache 2.0) only for edits.
-- Settings for Qwen: use FP16 with `--fp16-vae --fp16-unet`, not BF16. The M1 has no BF16 hardware. On an M1 Max with 64 GB, one image slowed from about 80 s to almost 10 minutes when ComfyUI changed to BF16 ([source](https://lilting.ch/en/articles/comfyui-qwen-mps-bf16-slowdown)).
-- Size: that report used a split model of 38 GB, which is larger than 32 GB. Its smaller GGUF build (Q8, 20 GB) gave blurry images. The correct build for 32 GB is thus not known.
-- Other options: Comfy Cloud and API partner nodes cost money. Qwen-Image 2.1 has a research license.
-- Result: Qwen edits are slow. With FP16, the report gives about 38 s for each step and about 2.5 minutes for 4 steps, with 64 GB. No checked number exists for 32 GB.
+- Context: Step 7 needs an image model that Blender can control. Step 2 uses an external service, because the local images were not good enough (user decision).
+- Decision: Run ComfyUI locally for step 7 only, with SDXL. It is free and open source (GPL-3.0), and supports Apple Silicon. Remove it if the test of step 7 fails.
+- Settings (tested on the M1 Max with 32 GB): use `--fp32-vae`. Do not use `--fp16-vae` or `--fp16-unet`, because the images are then black.
+- Test result: one SDXL image took about 65 s. One Qwen-Image-Edit 2511 edit with 4 steps took about 13 minutes.
+- Other options: Comfy Cloud and API partner nodes cost money.
 
 ### D3: Kimodo through an Apple Silicon port
 
@@ -382,12 +392,11 @@ The scripts are in the skill folders, so that `claude/install.sh` copies them:
 - Other options: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx) and [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos). HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
 - Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. No port publishes a minimum for 32 GB. A resident text encoder is tight: that path suits 64 GB, not 16 GB. The benchmark shows if a port runs on the Mac of the user.
 
-### D4: Overpaint with local ComfyUI
+### D4: Overpaint with the external image service
 
-- Context: A concept image can need small corrections. The goal is the best result for a small budget.
-- Decision (user): Local ComfyUI is the normal path. This is a preference: other tools are also permitted. The Krita MCP is not in the plan for now.
-- Other option: ChatGPT. Phase 6 of TE2 tests it. The user does the overpaint there by hand, so that no agent sends project content to a website.
-- Result: The security rules do not change.
+- Context: A concept image can need small corrections.
+- Decision (user): The user corrects concept images in the same external service that makes them. This is a preference: other tools are also permitted.
+- Result: The security rules do not change. No agent sends project content to a website.
 
 ## Benchmark
 
@@ -414,7 +423,7 @@ See TE2.
 
 - An agent can control StableGen by script.
 - The numbers in this document fit a real character. No number is tested.
-- StableGen and ComfyUI give sufficient quality and speed on the M1 Max with 32 GB, and a Qwen-Image-Edit build fits. The numbers come from web reports. The benchmark checks this.
+- StableGen and ComfyUI give sufficient quality and speed on the M1 Max with 32 GB. No texture test ran yet.
 - A Kimodo port runs in 32 GB, and the license of its weights permits use in a game.
-- The licenses are as reported: Qwen-Image-Edit 2511, the tools of step 4, and MPFB (code GPL, bundled assets CC0, [source](https://static.makehumancommunity.org/about/license.html)).
+- The licenses are as reported: the models of StableGen, the tools of step 4, and MPFB (code GPL, bundled assets CC0, [source](https://static.makehumancommunity.org/about/license.html)).
 - At least one method without a template gives a usable character shape and topology.
