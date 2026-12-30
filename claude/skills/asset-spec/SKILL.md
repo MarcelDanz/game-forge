@@ -26,7 +26,7 @@ class: character          # character, creature, prop, or environment
 role: quest giver
 requirements: [AR2-R2]     # the art requirements that the asset must meet
 template:                 # optional. Empty by default
-height_m: 1.72
+height_m: 1.72            # the total height of the model, with hair and gear
 camera_distance_m: [2, 6] # nearest and farthest distance in the game
 budget:                   # copy the values from the art document
   triangles: 30000

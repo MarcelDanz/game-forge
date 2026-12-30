@@ -24,6 +24,18 @@ A check of your own work does not replace the check of `asset-reviewer`.
 - The design documents of the game override a list and its pass score. Name the document and the ID when you use an override.
 - Judge what you see or measure. A line that you cannot check: the verdict is `not assessed`.
 
+## Score scale
+
+| Score | Meaning | Example for Silhouette |
+|---|---|---|
+| 5 | A professional game artist would ship it | You name the character from the black shape alone |
+| 4 | Small faults that a player does not see at game distance | One strap is a little thick |
+| 3 | A player sees the fault | The backpack merges into the body |
+| 2 | A large fault. The part needs new work | The legs read as one block |
+| 1 | Missing or broken | Half of the outline is wrong |
+
+An asset or a step passes only when each score is 4 or more and each number is in its limit. Do not use a half score. Do not average the scores.
+
 ## Report
 
 Use the criticality levels and the verdicts of the `review-report` skill. A line that fails is a finding with the criticality `high`. For each finding, name the step to return to: the earliest step that can correct the fault.

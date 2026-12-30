@@ -20,8 +20,13 @@ Find the current concept step from the images in `lore/art/style/` or `lore/art/
 
 ## Reference sheet (B8)
 
-1. Lay each view of the reference sheet over the B5 render of the same view at 50%.
-2. List each place where the outlines differ.
+1. For each view, lay the reference over the B5 render:
+
+   ```bash
+   bash .claude/scripts/asset.sh compare B5_front.png B8_front.png reports/overlay_front.png
+   ```
+
+2. Look at the overlay. Red is only in the render. Blue is only in the reference. List each place where the outlines differ. Give each view a score for the outline match with the score scale of `asset-review`. It passes with 4 or more. The number `silhouette_overlap` only helps to compare two tries.
 3. For each place, write a correction prompt that names the view, for example: `Side view: the backpack ends at the hips in my render. Yours ends at the knees. Keep my outline.`
 
 The same file gives the limit of tries.

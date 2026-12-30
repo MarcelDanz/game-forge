@@ -5,7 +5,7 @@
 - Commit only when the build passes and all tests pass.
 - Never commit unfinished work.
 - Make one commit for one logical change. 
-- Each agent commits the files that it creates or changes. The main session does not commit. The only exception: the script `task.sh` commits a status change in `saga/`.
+- Each agent commits the files that it creates or changes. The main session does not commit. The only exceptions: the script `task.sh` commits a status change in `saga/`, and `asset-status.sh` commits the status of an asset sheet.
 - Commit the `.import` and `.uid` files that Godot makes for your files.
 - Never commit a secret, such as a key, a token, or a `.env` file.
 

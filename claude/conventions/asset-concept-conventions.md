@@ -38,7 +38,7 @@ Start a new ChatGPT chat for each asset. Paste the [process prompt of part B](#p
 | [ ] | B5 Paintover | ChatGPT | Upload each render. Ask for a paintover inside the same outline | All views agree |
 | [ ] | B6 Color | ChatGPT | Make 3 to 4 color versions as edits of the approved image | It obeys the style guide. The focus is clear in gray |
 | [ ] | B7 Final concept | ChatGPT | Make a three-quarter view from the front | No design question is open |
-| [ ] | B8 Reference sheet | ChatGPT | Make the same side views as the blockout, with flat light, then the close-ups | You saved all images |
+| [ ] | B8 Reference sheet | ChatGPT | Make the same side views as the blockout, with flat light, then the close-ups. Save one file for each view, for example `B8_front.png` | You saved all images |
 | [ ] | B8 Overlay check | Claude | Ask for the overlay on the B5 renders at 50% | The outlines match, and a fresh agent can describe the back, the inside, and the size |
 
 ### If the overlay check fails
@@ -124,4 +124,11 @@ In `lore/art/assets/<id>/`:
 | `B5_quarter.png` | Three-quarter render from the front, in the A-pose for a character |
 | `B5_pose_<name>.png` | One three-quarter render for each pose test. Characters: run, climb, and crouch. Other assets: each end position of a moving part |
 
-All renders: 1536 x 1536 px, one camera scale for all orthographic views, the ground on the same line, the asset in 80% of the image height, plain white background, flat light, no shadow. A character stands in an A-pose.
+Make the renders with the script. For a pose test, pose the parts in the file, then render the three-quarter view:
+
+```bash
+bash .claude/scripts/asset.sh render lore/art/assets/<id>/B5_blockout.blend lore/art/assets/<id> --prefix B5
+bash .claude/scripts/asset.sh render lore/art/assets/<id>/B5_blockout.blend lore/art/assets/<id> --prefix B5_pose_run --views quarter
+```
+
+The script gives: 1536 x 1536 px, one camera scale for all orthographic views, the ground on the same line, the asset in 80% of the image height, plain white background, flat light, no shadow. A character stands in an A-pose.

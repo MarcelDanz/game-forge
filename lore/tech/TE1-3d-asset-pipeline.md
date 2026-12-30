@@ -334,7 +334,7 @@ The suite needs the 11 skills in "Process", one review skill for each step, and 
 
 ### Scripts
 
-The scripts are in the skill folders, so that `claude/install.sh` copies them:
+Scripts that more than one skill uses are in `claude/scripts/`. `asset.sh` renders, checks, and compares. A script of one skill is in its folder:
 
 - Render fixed views and contact sheets.
 - Make overlays and a silhouette score.
