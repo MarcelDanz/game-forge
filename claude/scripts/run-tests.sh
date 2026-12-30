@@ -1,6 +1,8 @@
 #!/bin/bash
 # Run the gdUnit4 tests.
 # Usage: bash .claude/scripts/run-tests.sh [all|integration|e2e|<path of a suite or folder>]
+# The tests run headless, without a window. Set TEST_WINDOW=1 for a test that needs a window,
+# such as a test with a mouse or a UI click. gdUnit4 cannot do these headless.
 
 cd "$(dirname "$0")/../.." || exit 1
 
@@ -33,8 +35,11 @@ export GODOT_BIN="${GODOT_BIN:-$(command -v godot || echo /Applications/Godot.ap
 runner=()
 [[ "$(uname)" == Linux && -z "${DISPLAY:-}" ]] && command -v xvfb-run > /dev/null && runner=(xvfb-run -a)
 
+headless=(--headless --ignoreHeadlessMode)
+[[ -n "${TEST_WINDOW:-}" ]] && headless=()
+
 # -c runs all tests after a failure.
 # The limit is below the hook timeout, so that a hung test does not open the commit gate.
 perl -e 'my $limit = shift; my $pid = fork; if (!$pid) { setpgrp; exec @ARGV or exit 127 }
   $SIG{ALRM} = sub { kill "KILL", -$pid; print STDERR "The tests took too long.\n"; exit 124 };
-  alarm $limit; waitpid $pid, 0; exit($? & 127 ? 1 : $? >> 8)' 540 "${runner[@]}" bash addons/gdUnit4/runtest.sh -a "$path" -c
+  alarm $limit; waitpid $pid, 0; exit($? & 127 ? 1 : $? >> 8)' 540 "${runner[@]}" bash addons/gdUnit4/runtest.sh -a "$path" -c ${headless[@]+"${headless[@]}"}
