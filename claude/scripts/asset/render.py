@@ -1,7 +1,8 @@
 """Render fixed views of an asset on a white background. The front of the asset faces -Y.
 
 asset.sh render <file> <out folder> [--views front,back,left,right,quarter] [--prefix B5]
-    [--action <name> --frame <n>]   render a clip or a test pose. Without it: the rest pose
+    [--action <name> --frame <n>]   render a clip or a test pose. Without it: the rest pose.
+                                    The default frame is the first frame of the action
     [--pose]                        keep the pose that the .blend file has
     [--distance <m>]                perspective camera at this distance, for the game view
     [--hide <name,name>]            leave out objects, such as the gear of another state
@@ -30,26 +31,71 @@ parser.add_argument("out")
 parser.add_argument("--views", default="front,back,left,right,quarter")
 parser.add_argument("--prefix", default="")
 parser.add_argument("--action")
-parser.add_argument("--frame", type=int, default=1)
+parser.add_argument("--frame", type=int)
 parser.add_argument("--pose", action="store_true")
 parser.add_argument("--distance", type=float)
 parser.add_argument("--hide")
 opt = parser.parse_args(assetlib.args())
 
+# The glTF importer puts the values of the first clip on the objects. With this property, it also
+# keeps the transform of each object without a clip.
+bpy.types.Object.gltf2_animation_rest = bpy.props.FloatVectorProperty(size=[4, 4], subtype="MATRIX")
 assetlib.load(opt.file)
 scene = bpy.context.scene
 
-for rig in (o for o in scene.objects if o.type == "ARMATURE"):
-    if opt.action:
-        action = bpy.data.actions[opt.action]
-        rig.data.pose_position = "POSE"
-        data = rig.animation_data or rig.animation_data_create()
-        data.action = action
-        if getattr(action, "slots", None):
-            data.action_slot = action.slots[0]
-    elif not opt.pose:
-        rig.data.pose_position = "REST"
-scene.frame_set(opt.frame)
+def find_slot(action, owner, only_one):
+    """The slot of the action for an object or a set of shape keys, or None."""
+    # The glTF importer makes one NLA strip per clip, and the strip knows its slot.
+    for track in owner.animation_data.nla_tracks:
+        for strip in track.strips:
+            if strip.action == action and strip.action_slot:
+                return strip.action_slot
+    slots = [s for s in action.slots if s.target_id_type == owner.id_type]
+    named = [s for s in slots if s.name_display == owner.name]
+    if named:
+        return named[0]
+    return slots[0] if only_one and len(slots) == 1 else None
+
+
+action = None
+frame = opt.frame
+if opt.action:
+    action = bpy.data.actions.get(opt.action)
+    if not action:
+        sys.exit(f"No action with this name: {opt.action}. Actions: {', '.join(bpy.data.actions.keys()) or 'none'}")
+    first, last = math.ceil(action.frame_range[0] - 0.001), math.floor(action.frame_range[1] + 0.001)
+    frame = first if frame is None else frame
+    if not first <= frame <= last:
+        sys.exit(f"Frame {frame} is outside {opt.action}. Valid frames: {first} to {last}")
+
+if action or not opt.pose:
+    rigs = [o for o in scene.objects if o.type == "ARMATURE"]
+    keys = list({k for o in scene.objects if (k := getattr(o.data, "shape_keys", None))})
+    # Remove the old clip and its values first, so that nothing stays from it.
+    for owner in [*scene.objects, *keys]:
+        if owner.animation_data:
+            owner.animation_data.action = None
+            owner.animation_data.use_nla = False
+            if owner.id_type == "OBJECT" and owner.is_property_set("gltf2_animation_rest"):
+                owner.matrix_basis = owner.gltf2_animation_rest
+    for key in keys:
+        for block in key.key_blocks:
+            block.value = 0
+    for rig in rigs:
+        rig.data.pose_position = "POSE" if action else "REST"
+        for bone in rig.pose.bones:
+            bone.matrix_basis.identity()
+    if action:
+        # With one armature or one set of shape keys, the only slot of that type is for it.
+        alone = [group[0] for group in (rigs, keys) if len(group) == 1]
+        for owner in [*scene.objects, *keys]:
+            data = owner.animation_data or owner.animation_data_create()
+            slot = find_slot(action, owner, owner in alone)
+            if slot:
+                data.action = action
+                data.action_slot = slot
+if frame is not None:
+    scene.frame_set(frame)
 
 deps = bpy.context.evaluated_depsgraph_get()
 points = []
