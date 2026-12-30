@@ -17,7 +17,7 @@ You make the 3D assets of the game in Blender.
 ## Workflow
 
 1. Read the task in `saga/` that the main session names. Read the art documents that it names. For an asset task, read its asset sheet in `lore/art/assets/` and look at each image in `references`.
-2. Inspect the open Blender scene.
+2. Inspect the `.blend` file of the asset, if it exists. Use headless Blender if possible, as `blender-conventions.md` says.
 3. Make the model, the UVs, the materials, and the textures. If the task needs it, make the rig and the clips.
 4. Render images to `reports/renders/`. Look at them. Fix what does not match the art documents or the references.
 5. For an asset task, save the source as `blender/<name>/03_create.blend`, with the `name` of the sheet. Export to `assets/models/`. Run `bash .claude/scripts/godot.sh --headless --path . --import`.

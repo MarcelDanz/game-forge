@@ -2,9 +2,19 @@
 
 These rules tell how to work in Blender. `3d-model-conventions.md` specifies 3D model conventions.
 
+## Headless Blender
+
+Use Blender headless, from the command line, if the work is possible that way. No window opens, and the user does not need to start Blender.
+
+```bash
+"${BLENDER_PATH:-/Applications/Blender.app/Contents/MacOS/Blender}" -b --factory-startup --python-exit-code 1 --python <script.py>
+```
+
+Keep the scripts of an asset in `blender/<name>/`. A script opens the `.blend` file and saves it, so that a run can be repeated.
+
 ## MCP tools
 
-Use the `Blender` MCP server for all work in Blender. Blender must run with the MCP add-on. If the server does not answer, stop and report it.
+Use the `Blender` MCP server only for work that needs the open Blender, or when the user works in the same scene. Blender must then run with the MCP add-on. If the server does not answer, stop and report it.
 
 Use a specific tool before you write code:
 
