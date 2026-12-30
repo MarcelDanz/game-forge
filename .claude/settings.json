@@ -1,1 +1,13 @@
-{ "claudeMdExcludes": ["**/claude/CLAUDE.md", "**/benchmark/workspace/**"] }
+{
+  "sandbox": {
+    "enabled": false
+  },
+  "claudeMdExcludes": ["**/claude/CLAUDE.md", "**/benchmark/workspace/**"],
+  "permissions": {
+    "allow": [
+      "Bash(bash .claude/scripts/*)",
+      "Bash(gdformat:*)",
+      "Bash(gdlint:*)"
+    ]
+  }
+}
