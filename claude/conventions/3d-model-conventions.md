@@ -71,6 +71,11 @@ Godot makes a clip with the suffix `-loop` repeat.
 
 ## Godot import
 
+Each clip that is baked into a model starts and ends in the same place. The model can move inside the clip, when it is back at the end.
+
+- Right: a dodge steps one meter to the side and returns in the same clip.
+- Wrong: a walk ends one meter in front of its start. The game moves the character, not the clip.
+
 ### 10. Mark collision meshes with a name suffix
 
 | Object name | Result in Godot |
