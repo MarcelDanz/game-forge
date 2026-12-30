@@ -2,7 +2,7 @@
 
 The format of `lore/art/references.md` and `lore/game-design/references.md`.
 
-The user finds the reference images. You write the list of the references that you need. `art-director` keeps `lore/art/references.md` with the ID prefix `AR-REF`. `game-designer` keeps `lore/game-design/references.md` with the ID prefix `GD-REF`, and the images in `lore/game-design/references/`.
+The user supplies the reference images. They can come from any source, also from an image service. You write the list of the references that you need. `art-director` keeps `lore/art/references.md` with the ID prefix `AR-REF`. `game-designer` keeps `lore/game-design/references.md` with the ID prefix `GD-REF`, and the images in `lore/game-design/references/`.
 
 ```markdown
 # Reference list: art

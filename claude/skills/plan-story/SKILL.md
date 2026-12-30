@@ -55,6 +55,23 @@ In a new project, the first story is the project setup: `godot-dev` creates `pro
 | `blender-artist` | `art-director` |
 | `sound-designer` | `sound-director` |
 | `art-director`, `sound-director`, `tech-lead` | `game-designer` |
+| `asset-pipeline` | `asset-reviewer` |
+
+A task that makes a 3D asset has the owner `asset-pipeline`. It is a skill of the main session, not an agent. One asset is one task, with its concept and its model:
+
+```markdown
+### S3-T1: Lighthouse keeper
+- Status: open
+- Owner: asset-pipeline
+- Reviewer: asset-reviewer
+- Files: lore/art/, blender/keeper/, assets/models/, assets/textures/
+- Depends on: none
+- Acceptance criteria:
+  - S3-T1-AC1 [check]: Given the finished asset, when it is reviewed, then each score of the final list is 4 or more.
+```
+
+Wrong: one task for the concept and one for the model of the same asset.
+Right: one `asset-pipeline` task for the asset. A scene that uses it is a second task of `godot-dev`.
 
 3. In `Files`, list every path that the task can change. The paths must be in the owned paths of the owner. The owner must not change other paths.
 4. Write each criterion so that one test or one inspection can check it. Use one When in each criterion.

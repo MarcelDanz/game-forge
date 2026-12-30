@@ -59,6 +59,12 @@ If the owner reports that it is blocked, set the status to `blocked`. Tell the u
 
 Then find the next task. If no task is left, go to `End of the feature`.
 
+## Asset task
+
+A task with the owner `asset-pipeline` makes one 3D asset. Set its status, then run the `asset-pipeline` skill in this session. Start no owner agent and no separate reviewer: the skill does both for each step. It also has its own fix loops and attempts. They replace `Fix loop` and `Failed attempt` for this task.
+
+When the asset is done, set the task to `done`. If the skill stops for the user, keep the task `in progress`. If the asset cannot pass, set it to `blocked`.
+
 ## Fix loop
 
 This loop is for each failed review: a task, the whole feature, or the tester.

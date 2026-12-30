@@ -86,7 +86,7 @@ The user makes the images. `concept-artist` or `art-director` stops each time it
 3. A new agent does the new attempt. Give it no information from the failed attempt.
 4. A step has three attempts. After the third failed attempt, stop and ask the user.
 
-Step 2 has no automatic reset, because a reset removes the images of the user. After the fourth loop, stop and ask the user.
+Steps 1 and 2 have no automatic reset. Step 1 has no passed step before it, and a reset of step 2 removes the images of the user. After the fourth loop, stop and ask the user.
 
 ## Do not
 

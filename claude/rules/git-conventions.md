@@ -11,7 +11,7 @@
 
 ## Branches and worktrees
 
-- Documents and story files (`lore/`, `saga/`) are committed on `main`.
+- Documents and story files (`lore/`, `saga/`) are committed on `main`. Exception: the asset sheets and concept images of an asset task are committed on the story branch.
 - Each feature (one story) has its own branch and its own worktree. All other work happens there. Never commit game code on `main`.
 - Name the branch `<type>/<short-name>`. Example: `feat/player-dash`. A second and a third attempt get `-2` and `-3`.
 - The worktree is `.claude/worktrees/<short-name>`. Only `.claude/scripts/story.sh` makes and removes it.

@@ -51,6 +51,14 @@ Feature done
 - If the findings stay, delete the branch and the worktree of the story. Start the next attempt from `main` with new agents with a clean context.
 - After the third failed attempt, stop. Ask the user for help.
 
+## Asset tasks
+
+A task with the owner `asset-pipeline` is different in three points:
+
+- The main session runs the `asset-pipeline` skill and starts the agent of each step.
+- Its fix loops and attempts are per step, not per story. The skill gives the limits.
+- The asset sheets and concept images are made in the story worktree, not on `main`.
+
 ## Blocked work
 
 - If an agent is blocked, stop that task. Name the blocker and the next action.
