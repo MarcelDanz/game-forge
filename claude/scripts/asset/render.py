@@ -1,13 +1,11 @@
 """Render fixed views of an asset on a white background. The front of the asset faces -Y.
 
-asset.sh render <file> <out folder> [--views front,back,left,right,quarter] [--prefix B5]
+asset.sh render <file> <out folder> [--views front,back,left,right,quarter] [--prefix close]
     [--action <name> --frame <n>]   render a clip or a test pose. Without it: the rest pose.
                                     The default frame is the first frame of the action
     [--pose]                        keep the pose that the .blend file has
     [--distance <m>]                perspective camera at this distance, for the game view
     [--hide <name,name>]            leave out objects, such as the gear of another state
-    [--soft]                        even light from no side, with shaded corners and edges, so that
-                                    the form of a gray blockout reads. Default: the flat colors
 All orthographic views have the same scale and the same ground line.
 """
 import argparse
@@ -37,7 +35,6 @@ parser.add_argument("--frame", type=int)
 parser.add_argument("--pose", action="store_true")
 parser.add_argument("--distance", type=float)
 parser.add_argument("--hide")
-parser.add_argument("--soft", action="store_true")
 opt = parser.parse_args(assetlib.args())
 
 # The glTF importer puts the values of the first clip on the objects. With this property, it also
@@ -127,17 +124,6 @@ scene.render.engine = "BLENDER_WORKBENCH"
 scene.display.shading.light = "FLAT"
 scene.display.shading.color_type = "TEXTURE"
 scene.display.shading.show_object_outline = True
-if opt.soft:
-    # One soft gray that gets darker where a face points away from the camera, and marked edges.
-    shading = scene.display.shading
-    shading.light = "MATCAP"
-    shading.studio_light = "basic_bright.exr"
-    shading.color_type = "SINGLE"
-    shading.single_color = (0.62, 0.62, 0.62)
-    shading.show_cavity = True
-    shading.cavity_type = "BOTH"
-    shading.cavity_ridge_factor = shading.cavity_valley_factor = 1.0
-    shading.curvature_ridge_factor = shading.curvature_valley_factor = 1.0
 scene.view_settings.view_transform = "Standard"
 scene.render.film_transparent = True
 scene.render.resolution_x = scene.render.resolution_y = SIZE

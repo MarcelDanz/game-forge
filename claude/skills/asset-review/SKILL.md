@@ -1,20 +1,19 @@
 ---
 name: asset-review
-description: Use this skill to review a 3D asset or the output of one asset step, your own work or the work of another agent. Give the phase (specification, concept, or final) and the asset ID.
+description: Use this skill to review a 3D asset or the output of one asset step, your own work or the work of another agent. Give the phase (specification or final) and the asset ID.
 ---
 
 # ASSET-REVIEW
 
 ## Workflow
 
-1. Take the phase and the asset ID from the arguments, for example `concept AR5-A1`. The phase `concept` can also name a step, for example `concept AR5-A1 B8`. The ID of the style guide is `style`. No phase: report that it is missing.
+1. Take the phase and the asset ID from the arguments, for example `final AR5-A1`. No phase: report that it is missing.
 2. Start the skill of the phase with the Skill tool. It has the list and the method.
 3. Report in the format below.
 
 | Phase | Skill |
 |---|---|
 | `specification` | `asset-specification-review` |
-| `concept` | `asset-concept-review` |
 | `final` | `asset-final-review` |
 
 A check of your own work does not replace the check of `asset-reviewer`.
@@ -47,11 +46,11 @@ Scope: AR5-A1, final
 | Criterion   | Result | Evidence |
 |---|---|---|
 | Silhouette  | 4      | three-quarter render: one strap is thick |
-| Proportions | 3      | front render: the head is larger than in B8_front.png |
+| Proportions | 3      | front render: the head is larger than in the image head_01.jpg |
 | Face        | n/a    | rigid prop |
 | Mesh        | fail   | 34120 triangles, budget 30000 |
 
 1. [high] Proportions
-   Problem: the head is about 15% too high against the reference.
+   Problem: the head is about 15% too high against the sheet and the image head_01.jpg.
    Return to: step 3 Shape.
 ```

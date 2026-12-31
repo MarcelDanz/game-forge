@@ -34,10 +34,19 @@ Feature done
 ## Project flow
 
 1. `game-designer`: vision, then system documents. The user accepts them.
-2. `art-director`, `sound-director`, `tech-lead`: requirements. The user accepts them.
+2. `art-director`, `sound-director`, `tech-lead`: requirements. The user accepts them. A project with no art style first gets its style guide from `art-director` (`style-guide` skill).
 3. `planner`: one story. The first story of a new project is the setup.
 4. `next-task` skill: worktree, one task at a time, then review, test, and PR.
 5. The user merges the PR.
+
+## Automated steps
+
+An automated step is work that an agent or a script does.
+
+- An automated step never opens a popup, a dialog, or a permission card, and never needs a click of the user. If a way would do so, take another way, or report that no way exists.
+- Steps of the user, such as the marking page or an approval, are not automated steps. They stay.
+
+Example: a download in a browser opens a save dialog. It is not allowed. `WebFetch` saves the same file without a dialog.
 
 ## Completion contract
 
@@ -57,7 +66,7 @@ A task with the owner `asset-pipeline` is different in three points:
 
 - The main session runs the `asset-pipeline` skill and starts the agent of each step.
 - Its fix loops and attempts are per step, not per story. The skill gives the limits.
-- The asset sheets, concept images, reference photos, and style guide are made in the story worktree, not on `main`.
+- The asset sheets and reference boards are made in the story worktree, not on `main`.
 
 ## Blocked work
 

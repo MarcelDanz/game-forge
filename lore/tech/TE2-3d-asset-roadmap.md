@@ -24,8 +24,6 @@ The user set this order.
 | 5 | New: template creation and optional template use | B4 (MPFB template), B5 (no template) |
 | 6 | Experiments on single steps with different methods. Not planned yet | Open |
 
-B1 to B5 are run IDs in this document. They are not the concept steps B1 to B8 of TE1.
-
 ## Requirements
 
 TE2-R1: Each run makes the character of the phase 1 document.
@@ -181,9 +179,10 @@ A frozen folder does not change. A changed input gets a new folder.
 
 | Folder in `benchmark/inputs/` | Content | Used by |
 |---|---|---|
-| `phase-1/` | Design file and art file | All runs. From B2x, only the design file |
+| `phase-1/` | Design file and art file | B1 |
+| `phase-1b/` | The files of `phase-1/`, without the hair side detail in the design file | B2, B2x, B3, B4, B5 |
 | `phase-2/` | Technical document | All runs |
-| `phase-3/` | Art file with the style guide of part A, asset sheets, references. This art file replaces the one of `phase-1/` | B2x, B3, B4, B5 |
+| `phase-3/` | Asset sheets and their reference boards | B2x, B3, B4, B5 |
 | `phase-4/` | Output of each step of B3 | Phase 6 |
 
 ### Content of `benchmark/runs/<id>/`
@@ -334,34 +333,34 @@ Goal: measure the effect of a clear input and a score.
 | P3-1 | Not used. ComfyUI is now a part of P4-2 | | |
 | P3-2 | Not used. StableGen needs no ComfyUI MCP server | | |
 | P3-3 | Add the skill `asset-spec` with its step list, and the agent `concept-artist`. The skill `asset-concept` and the concept conventions exist. Connect them to the agents | Suite | Main session |
-| P3-4 | Add the skill `asset-review`, the review skills of specification, concept, and the finished asset (final list of TE1), and the agent `asset-reviewer` | Suite | Main session |
-| P3-5 | Add scripts: fixed renders, overlay, silhouette score, checks for mesh, UVs, and budgets | Suite | Main session |
+| P3-4 | Add the skill `asset-review`, the review skills of specification and the finished asset (final list of TE1), and the agent `asset-reviewer` | Suite | Main session |
+| P3-5 | Add scripts: fixed renders, checks for mesh, UVs, and budgets | Suite | Main session |
 | P3-6 | Add the skill `asset-pipeline` with only these steps: specification, concept, current 3D creation, validation. Add the script for the status in the asset sheet | Suite | Main session |
 | P3-7 | Change the other files that TE1 lists for assets: `art-director`, `blender-artist`, `write-requirements-doc`, `plan-story`, `next-task`, `orchestration-conventions`. The method of `blender-artist` does not change | Suite | Main session |
 | P3-8 | Calibrate the reviewer with B1, copies of B1 with deliberate errors, and scores from the user | Score | `asset-reviewer`, user |
 | P3-9 | Run B2, story plan: one task for each asset (character, then each prop) | Run | `planner` |
 | P3-10 | Run B2, asset tasks | Run | Main session with `asset-pipeline`. It starts `art-director`, `concept-artist`, `blender-artist`, and `asset-reviewer` |
 | P3-11 | Not used (TE2-R12) | | |
-| P3-12 | Store B2. Freeze the changed art file, the asset sheets, and the references in `benchmark/inputs/phase-3/`. Set `status` in the frozen sheets to `2 passed`, so that later runs start at step 3. Commit | Suite | Main session |
+| P3-12 | Store B2. Freeze the asset sheets and the reference boards in `benchmark/inputs/phase-3/`. Set `status` in the frozen sheets to `2 passed`, so that later runs start at step 3. Commit | Suite | Main session |
 | P3-13 | Run B2x with the same suite commit as B2 and the frozen inputs. `asset-pipeline` starts at the 3D creation. Only `blender-artist` has `effort: xhigh`. Store B2x | Run, Suite | As P3-9 and P3-10, without `art-director` and `concept-artist` |
 | P3-14 | Score B1 one time. Make its fixed renders first | Score | `asset-reviewer` |
 | P3-15 | Compare B1, B2, and B2x | User | User |
 
-- `asset-pipeline` makes the asset sheet and the references in the asset task, in the story worktree.
-- Concept part A runs only in B2 and only in the character task, because the character is the first asset of the style. The props start at part B. The style difference between B1 and B2 is a part of the measured improvement.
-- Part A changes the art file, but not the budgets and not the export format.
+- `asset-pipeline` makes the asset sheet and the reference board in the asset task, in the story worktree.
+- B2 adds only the concept step and the final review. The 3D creation stays the current one. A blockout step comes in a later run.
+- The inputs of B2 are `phase-1b/` and `phase-2/`. Copy `phase-1b/` over the documents of the tag `clean`.
+- The art file of `phase-1b/` gives the art style, so no run makes a style guide.
 - The user decided that only `blender-artist` gets `xhigh` in B2x.
 - The user accepted that B2x uses the inputs of B2. Only the 3D creation and the validation run again.
-- The source of the mood board images is not relevant.
-- B1 did not see the references. Its score for the criterion "Concept" is thus only information. B1 stays stored with each score.
+- B1 did not see the reference boards. Its score for the criterion "Concept" is thus only information. B1 stays stored with each score.
 
-User: approve the installs. Approve the asset sheets and each concept gate. Check the calibration. Compare the runs.
+User: approve the installs. Approve the asset sheets. Mark the images of each board. Check the calibration. Compare the runs.
 
 Deliverables: the skills, agents, and scripts above, `benchmark/inputs/phase-3/`, `benchmark/runs/B2/`, `benchmark/runs/B2x/`, scores for B1.
 
 Done when:
 
-- The user approved the style guide, the asset sheets, and the reference sheets.
+- The user approved the asset sheets and the images of their boards.
 - B2 passed and is stored. If B2 fails, the user decides.
 - B2x passed and is stored, or failed.
 - B1 has scores.
@@ -387,7 +386,7 @@ Goal: measure all steps of TE1 without a template.
 
 - Build the skills in step order. Each new skill brings its review skill, `asset-<step>-review`. Add it at once to `asset-pipeline` and to the agent file that TE1 names, with its MCP tools. The new steps replace the current 3D creation part by part.
 - Test each skill with the output of the step before it, in a run session. The user can also ask for a full benchmark run after one new step, to measure its effect alone.
-- Default shape method: build the parts with primitives and the skin modifier, remesh, and fit them to the silhouettes. The point-cloud idea of the user waits for phase 6.
+- Default shape method: build the parts with primitives and the skin modifier, remesh, and fit them to the reference board. The point-cloud idea of the user waits for phase 6.
 - The retopology without a template can fail. Do not hide it with manual work. B3 then does not pass, and nothing is stored or frozen.
 
 User: approve the installs. Approve the result of each new skill. Compare the runs.
@@ -432,7 +431,7 @@ Done when:
 
 ### Phase 6: Experiments
 
-Not planned yet. The first ideas are the shape experiments in TE1, and more work on the concept process with the external image service.
+Not planned yet. The first ideas are the shape experiments in TE1, and a blockout step.
 
 ## Risks (guess)
 

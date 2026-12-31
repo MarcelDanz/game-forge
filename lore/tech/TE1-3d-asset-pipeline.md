@@ -19,7 +19,7 @@ The current results of `blender-artist` have low quality for these reasons:
 
 ## Requirements
 
-TE1-R1: AI makes each asset. The pipeline uses no asset library and no human artist. Exception: the user can overpaint a concept image by hand (D4).
+TE1-R1: AI makes each asset. The pipeline uses no asset library and no human artist.
 Reason: The user decided this.
 
 TE1-R2: The pipeline can use Blender add-ons and integrations. From MPFB, it uses only the body, the eyes, and the teeth.
@@ -81,15 +81,15 @@ These criteria are defaults. They are not an industry standard. See TE1-R13. `as
 
 | Criterion | Target | Check |
 |---|---|---|
-| Silhouette | Good silhouette and form | Score, silhouette overlap |
-| Proportions | Match the asset sheet and the references | Score |
+| Silhouette | Good silhouette and form | Score |
+| Proportions | Match the asset sheet and the reference board | Score |
 | Face | Clear and correct, also in motion | Score |
 | Surface | Visible surface detail | Score |
 | Materials | PBR textures with wear and a clear difference between materials | Score |
 | Deformation | No clipping and no volume loss in the test poses | Score, numbers |
 | Motion | Correct weight and timing, no foot slide | Score, numbers |
 | Style | Obeys the style guide | Score |
-| Concept | Matches the references | Score |
+| Concept | Has each must-have item and each part that the board names | Score |
 | Texel density | Even. Mostly 2K to 4K textures | Numbers |
 | Mesh | Clean topology and UVs, correct weights, in budget, with LODs | Numbers |
 
@@ -102,12 +102,12 @@ A check follows each step. The list of a step is in the review skill of that ste
 | Step | Input | Output | Skill | Agent |
 |---|---|---|---|---|
 | 1 Specification | Game design and art documents | Asset sheet | `asset-spec` | `art-director` |
-| 2 Concept | Asset sheet | Approved multi-view references | `asset-concept` | A: `art-director`, B: `concept-artist` |
-| 3 Shape | References | High-detail model | `asset-shape` | `blender-artist` |
+| 2 Concept | Asset sheet | Reference board in the sheet | `asset-concept` | `concept-artist` |
+| 3 Shape | Reference board | High-detail model | `asset-shape` | `blender-artist` |
 | 4 Game mesh | High-detail model | Low-poly mesh with clean topology | `asset-mesh` | `blender-artist` |
 | 5 UV | Game mesh | UV layout | `asset-uv` | `blender-artist` |
 | 6 Bake | High and low meshes | Normal and occlusion maps | `asset-bake` | `blender-artist` |
-| 7 Texture and material | Maps, references | PBR materials | `asset-texture` | `blender-artist` |
+| 7 Texture and material | Maps, reference board | PBR materials | `asset-texture` | `blender-artist` |
 | 8 Rig (moving assets) | Textured mesh | Rigged model | `asset-rig` | `blender-animator` |
 | 9 Animation (moving assets) | Rigged model | Clips | `asset-animate` | `blender-animator` |
 | 10 Godot integration | Model and clips | Scene with materials, collision, LODs | `asset-godot` | `godot-dev` |
@@ -118,12 +118,12 @@ A check follows each step. The list of a step is in the review skill of that ste
 | Step | First version of the list |
 |---|---|
 | 1 Specification | Each field has a value. Each must-have item has a reason. The budgets are equal to the art document |
-| 2 Concept | The gates of parts A and B |
-| 3 Shape | Silhouette overlap, proportions, all must-have parts, surface detail |
+| 2 Concept | The gate of the asset concept conventions. The user reviews |
+| 3 Shape | Silhouette, proportions, all must-have parts, surface detail |
 | 4 Game mesh | Triangle budget, silhouette equal to the high model, clean mesh, edge loops at the joints |
 | 5 UV | Overlap, stretch, texel density, island margin |
 | 6 Bake | No visible errors. The low mesh with maps looks like the high model |
-| 7 Texture and material | Match to the references, difference between materials, wear, no visible seams |
+| 7 Texture and material | Match to the reference board, difference between materials, wear, no visible seams |
 | 8 Rig | Weights for each vertex, clipping and volume loss in the pose test |
 | 9 Animation | All clips exist. Foot slide, loop seam, clipping, timing |
 | 10 Godot integration | Import without errors. Materials, clips, loop flags, collision, and LODs are correct |
@@ -164,21 +164,19 @@ status: draft
 
 ### 2 Concept
 
-The user makes the concept images with an external image generation service. No agent sends project content to the service.
+No agent and no user draws the design (D4). The concept is a mood board in the asset sheet. Its only description is [the asset concept conventions](../../claude/conventions/asset-concept-conventions.md).
 
-The process has two parts. Part A sets the style one time. Part B designs one asset. Its only description is [the asset concept conventions](../../claude/conventions/asset-concept-conventions.md): the steps, their gates, who does what, the blockout, and the example images.
+The art style comes before the first asset, one time for each project: [the style guide conventions](../../claude/conventions/style-guide-conventions.md).
 
-Source: [the brainstorm of the user](https://claude.ai/artifact/GGCx1JEpmmUQ4KQHhMLcU7).
-
-Part A improves the existing art direction and makes a tested style guide from it. It changes the art document, but not the budgets and not the export format. All later assets that fit this style guide start at part B.
+A blockout step, which fixes the forms in 3D before the model, comes in a later benchmark run.
 
 ### 3 Shape
 
-Work in Blender in this loop: plan, read the Blender documents, write code, render fixed views, overlay the references, list the differences, fix one group, verify. [LL3M](https://threedle.github.io/ll3m/) does a multi-agent form of this loop. Measure the silhouette overlap. Do not only look.
+Work in Blender in this loop: plan, read the Blender documents, write code, render fixed views, compare them with the reference board, list the differences, fix one group, verify. [LL3M](https://threedle.github.io/ll3m/) does a multi-agent form of this loop. Measure what a script can measure. Do not only look.
 
 - Without a template: the methods are experiments. See "Shape experiments".
 - With a human template (MPFB body, eyes, and teeth):
-  - Body: fit the proportions by silhouette overlap, then fit the landmarks.
+  - Body: fit the proportions of the sheet, then fit the landmarks.
   - Clothing: separate shells with cloth simulation.
   - Gear: hard-surface modifiers.
   - Hair: cards from curves.
@@ -253,7 +251,7 @@ For each clip: make several candidates, retarget, lock the feet, close the loop,
 | Check | Content |
 |---|---|
 | Numbers | The number checks of the final list, by script |
-| Visual | Fixed cameras beside the references. Scores of 1 to 5 of the final list |
+| Visual | Fixed cameras beside the reference board. Scores of 1 to 5 of the final list |
 | In game | Turntable, all clips, gameplay distance, frame time |
 | Load test | The last test: the exported files load into a Godot scene without an error (`asset.sh load`). After it, the asset is ready to use |
 
@@ -278,8 +276,8 @@ The outputs of steps 3 to 9 are `blender/<asset name>/<step number>_<step>.blend
 
 | Agent | State | Work | New skills | New MCP tools |
 |---|---|---|---|---|
-| `art-director` | Change | Step 1, A1 to A4 | `asset-spec`, `asset-concept` | None |
-| `concept-artist` | New. It owns `lore/art/assets/<id>/` | Step 2, part B | `asset-concept` | Blender |
+| `art-director` | Change | Step 1, style guide | `asset-spec`, `style-guide` | None |
+| `concept-artist` | New. It owns `lore/art/assets/<id>/` | Step 2 | `asset-concept` | None |
 | `blender-artist` | Change | Steps 3 to 7 | `asset-shape`, `asset-mesh`, `asset-uv`, `asset-bake`, `asset-texture`, `asset-template` | None. It has Blender |
 | `blender-animator` | New. It owns the files of steps 8 and 9 | Steps 8 and 9 | `asset-rig`, `asset-animate`, `asset-template` | Blender |
 | `godot-dev` | Change | Step 10 | `asset-godot` | None |
@@ -290,7 +288,7 @@ Each new agent file has `effort: medium`, as all agent files have.
 
 ### Skills
 
-The suite needs the 11 skills in "Process", one review skill for each step, and these two:
+The suite needs the 11 skills in "Process", one review skill for each step that an agent reviews, `style-guide`, and these two:
 
 | Skill | Work |
 |---|---|
@@ -301,10 +299,10 @@ The suite needs the 11 skills in "Process", one review skill for each step, and 
 
 ### Scripts
 
-Scripts that more than one skill uses are in `claude/scripts/`. `asset.sh` renders, checks, and compares. A script of one skill is in its folder:
+Scripts that more than one skill uses are in `claude/scripts/`. `asset.sh` renders, checks, and loads. A script of one skill is in its folder:
 
-- Render fixed views and contact sheets.
-- Make overlays and a silhouette score.
+- Render fixed views.
+- Let the user mark the images of a mood board.
 - Check mesh, UVs, weights, and budgets.
 - Bake and export.
 - Test poses and foot slide.
@@ -331,7 +329,7 @@ Scripts that more than one skill uses are in `claude/scripts/`. `asset.sh` rende
 | `claude/skills/write-requirements-doc/SKILL.md` | Reference images can come from any source |
 | `claude/skills/plan-story/SKILL.md` | One asset is one task. Permit `asset-pipeline` as the owner, with the reviewer `asset-reviewer` |
 | `claude/skills/next-task/SKILL.md` | For the owner `asset-pipeline`, the main session runs this skill and starts no owner agent |
-| `claude/rules/orchestration-conventions.md` | Add this exception for asset tasks. The asset sheets and concept images are made in the story worktree, not on `main` |
+| `claude/rules/orchestration-conventions.md` | Add this exception for asset tasks. The asset sheets and reference boards are made in the story worktree, not on `main` |
 | `claude/install.sh`, `README.md` | Add the setup of the add-ons and ComfyUI |
 | `claude/settings.json` | The user allows the new MCP server |
 
@@ -346,7 +344,7 @@ Scripts that more than one skill uses are in `claude/scripts/`. `asset.sh` rende
 
 ### D2: ComfyUI runs locally
 
-- Context: Step 7 needs an image model that Blender can control. Step 2 uses an external service, because the local images were not good enough (user decision).
+- Context: Step 7 needs an image model that Blender can control. Step 2 makes no images (D4).
 - Decision: Run ComfyUI locally for step 7 only, with SDXL. It is free and open source (GPL-3.0), and supports Apple Silicon. Remove it if the test of step 7 fails.
 - Settings (tested on the M1 Max with 32 GB): use `--fp32-vae`. Do not use `--fp16-vae` or `--fp16-unet`, because the images are then black.
 - Test result: one SDXL image took about 65 s. One Qwen-Image-Edit 2511 edit with 4 steps took about 13 minutes.
@@ -359,11 +357,12 @@ Scripts that more than one skill uses are in `claude/scripts/`. `asset.sh` rende
 - Other options: [NomaDamas/kimodo-mlx](https://github.com/NomaDamas/kimodo-mlx) and [waylake/kimodo-macos](https://github.com/waylake/kimodo-macos). HY-Motion is rejected. Its license excludes the EU, the UK, and South Korea.
 - Result: The ports are unofficial and untested. Review the code before the installation. Check the license of the weights. No port publishes a minimum for 32 GB. A resident text encoder is tight: that path suits 64 GB, not 16 GB. The benchmark shows if a port runs on the Mac of the user.
 
-### D4: Overpaint with the external image service
+### D4: References instead of concept art
 
-- Context: A concept image can need small corrections.
-- Decision (user): The user corrects concept images in the same external service that makes them. This is a preference: other tools are also permitted.
-- Result: The security rules do not change. No agent sends project content to a website.
+- Context: The process with drawn 2D concepts and images from an external image service did not work.
+- Decision (user): The concept is a mood board of images from the internet, each with what to take from it. Nobody draws the design before Blender.
+- Other option: Keep the drawn concepts for a human. See [the process for humans](../../claude/conventions/asset-concept-process-human.md).
+- Result: No agent and no user generates images for step 2. The first views of the design are the renders of the model.
 
 ## Benchmark
 
@@ -378,7 +377,7 @@ These are for phase 6 of TE2:
 | ID | Method | Template | Expectation |
 |---|---|---|---|
 | a | Idea of the user: the LLM places vertices as a point cloud. Each point becomes a sphere. Take the outer surface of the merged spheres, then fix and remesh | No | Risk: fingers, thin parts, and sharp edges merge |
-| b | Intersection of the front and side silhouettes | No | Cheap baseline |
+| b | Intersection of the front and side silhouettes. Needs a front and a side drawing, which no step makes now (D4) | No | Cheap baseline |
 | c | Primitives, skin modifier, remesh | No | Near the current method |
 | d | MPFB fit | Yes | Quality reference |
 

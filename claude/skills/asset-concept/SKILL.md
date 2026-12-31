@@ -1,29 +1,26 @@
 ---
 name: asset-concept
-description: Use this skill when you make the concept of a 3D asset. It gives the workflow of one call.
+description: Use this skill when you make the concept of a 3D asset, a mood board in its asset sheet. It gives the workflow of one call.
 ---
 
 # ASSET-CONCEPT
 
-The user makes the images in an external image service. You do not send anything to it. Read `.claude/conventions/asset-concept-conventions.md` first. It is the only description of the process: the steps, their gates, who does what, and the blockout.
+Read `.claude/conventions/asset-concept-conventions.md` and `.claude/conventions/mood-board-conventions.md` first. They describe the process.
 
 ## Workflow
 
-1. The main session names the step. Part A runs only to find an art style: if the project has one, start at B1, see "Part A or B1" of the conventions. Look at the files of the earlier steps. After a failed attempt, first move the files of the step to `old/<date>-<step>/`.
-2. Do only the actions that this step gives to Claude. Stop at the next action of the user or the main session, and report it.
-3. At the gate, check the result with the `asset-review` skill, phase `concept`.
-4. Commit your files and the images that the user saved. Report if the gate is passed, failed, or waits, and the prompt, the files to upload, and the file names to save.
+One call covers the work up to the next step that needs the user.
 
-The prompt of a part B step starts with the lines of the "Asset description" of the conventions that this step needs. A value that the sheet does not have goes into the sheet first, after the user gives it. No asset sheet: it comes first, and `art-director` writes it with the `asset-spec` skill.
+1. Read the asset sheet and the art documents. No asset sheet: report it. `art-director` writes it with the `asset-spec` skill.
+2. Find the step from the files of the board: no `candidates.json` is C1, images without a mark is C2, a marked board is C3. A request for a change is C1. A failed gate that the caller names is C1.
+3. Do your part of the step. At C2, report the folder of the board as an absolute path: the main session shows the marking page.
+   At a failed gate, report the missing part. The main session starts `concept-artist` again with "new search for <group>", or shows the page again if only marks must change.
+4. Commit your files with the type `docs` and the scope `art`.
+5. Report the step, what the user must do, and the next step. After C3, report the gate as passed.
 
-## Do
+A report after C1:
 
-- Keep every image and photo in the folders that the conventions name.
-
-## Do not
-
-- Do not generate concept images.
-- Do not give the prompt of a later step, or paste a full document into a prompt.
-
-Wrong: one prompt with the art document, the mood board, and the style tests.
-Right: the mood board is approved. Now one prompt for the style tests, with the scene text and three style texts.
+```text
+AR5-A1, C1 done. 21 images wait for review.
+Board folder: /path/to/game/.claude/worktrees/keeper/lore/art/assets/AR5-A1/board
+```

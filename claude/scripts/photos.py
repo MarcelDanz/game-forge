@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Real photos for a mood board or for asset references: get them, and let the user mark them.
+"""The images of a mood board: get them, and let the user mark them.
 
-photos.py fetch <folder> <prefix>    download each new entry of <folder>/candidates.json
-photos.py review <folder> [--port]   show the page. It ends when the user presses Save
+photos.py review <folder> [--port]  show the page. It ends when the user presses Save
 
-candidates.json is a list of entries: url, group, reason, source, author, license.
-fetch puts the photos in <folder>/candidates/. The user marks each one on the page. Then each photo
-is in <folder>/accepted/ or <folder>/rejected/, so no photo is lost. <folder>/photos.md lists the
-accepted photos with reason, source, and license, and the rejected photos with the rejection reason.
+candidates.json is a list of entries: file, group, reason. The file is in <folder>/candidates/. The
+reason is one sentence: why the image was chosen and what to take from it. The user accepts or rejects
+each image on the page. Then each image is in <folder>/accepted/ or <folder>/rejected/, so no image is
+lost. <folder>/photos.md lists the accepted images with their sentences, and the rejected images with
+the rejection reasons.
 """
 import argparse
 import base64
@@ -16,7 +16,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import threading
 
 PLACES = {"yes": "accepted", "no": "rejected", "": "candidates"}
@@ -33,10 +32,10 @@ def save(items):
         json.dump(items, f, indent=1)
     rows = []
     for title, mark, label, key in (("Accepted", "yes", "Reason", "reason"), ("Rejected", "no", "Why rejected", "rejection")):
-        rows += ["", f"# {title} photos", "", f"| File | Group | {label} | Source | Author | License |", "|---|---|---|---|---|---|"]
+        rows += ["", f"# {title} images", "", f"| File | Group | {label} |", "|---|---|---|"]
         for i in items:
             if i.get("mark") == mark:
-                cells = [f"{PLACES[mark]}/{i['file']}", *(i.get(k, "") for k in ("group", key, "source", "author", "license"))]
+                cells = [f"{PLACES[mark]}/{i['file']}", i.get("group", ""), i.get(key, "")]
                 rows.append("| " + " | ".join(str(c).replace("|", "/").replace("\n", " ") for c in cells) + " |")
     with open(os.path.join(folder, "photos.md"), "w") as f:
         f.write("\n".join(rows[1:]) + "\n")
@@ -47,8 +46,7 @@ def extension(data):
 
 
 def new_name(items, prefix, group, ext):
-    start = re.sub(r"[^A-Za-z0-9-]", "-", f"{prefix}_{group}".replace("_", "-"))
-    start = start.replace(prefix + "-", prefix + "_", 1)
+    start = prefix + re.sub(r"[^A-Za-z0-9-]", "-", group)
     names = [i.get("file", "") for i in items]
     for place in PLACES.values():
         if os.path.isdir(os.path.join(folder, place)):
@@ -58,51 +56,31 @@ def new_name(items, prefix, group, ext):
     return f"{start}_{number:02}{ext}"
 
 
-def retire(items):
-    """A photo that Claude removed from the list keeps its file, in rejected/."""
-    listed = {i.get("file") for i in items}
-    for name in os.listdir(os.path.join(folder, "candidates")):
-        if name not in listed:
-            os.makedirs(os.path.join(folder, "rejected"), exist_ok=True)
-            shutil.move(os.path.join(folder, "candidates", name), os.path.join(folder, "rejected", name))
-
-
-def fetch(prefix):
-    items = load()
-    os.makedirs(os.path.join(folder, "candidates"), exist_ok=True)
-    retire(items)
-    kept = []
-    for item in items:
-        if not item.get("file"):
-            url = item.get("url", "")
-            data = b""
-            if url.startswith("https://"):
-                data = subprocess.run(["curl", "-sfL", "--max-time", "60", "--max-filesize", "20000000",
-                                       "-A", "reference-photos/1.0", url], capture_output=True).stdout
-            if not extension(data):
-                print("skipped, no image:", url)
-                continue
-            item["file"] = new_name(items, prefix, item.get("group", "photo"), extension(data))
-            with open(os.path.join(folder, "candidates", item["file"]), "wb") as f:
-                f.write(data)
-            print("got", item["file"])
-        kept.append(item)
-    save(kept)
+def broken(items):
+    """The entries that the page cannot show: a bad file name, or no file."""
+    return [str(i.get("file")) for i in items
+            if not re.fullmatch(r"[\w-]+\.(?:jpg|png|webp)", i.get("file") or "")
+            or not os.path.isfile(os.path.join(folder, PLACES.get(i.get("mark", ""), "candidates"), i["file"]))]
 
 
 def apply(marked):
     """Take over the marks of the page, and move each photo to its folder."""
     items = load()
-    for new in marked:  # check first, so that a refused upload changes nothing
+    for new in marked:  # check first, so that a refused save changes nothing
+        name = new.get("name") or new.get("file", "an image")
         if new.get("data") and not extension(base64.b64decode(new["data"].split(",", 1)[1])):
-            raise ValueError(f"{new.get('name', 'a photo')} is not a jpg, png, or webp file")
+            raise ValueError(f"{name} is not a jpg, png, or webp file. Remove it and save again")
+        if new.get("mark") not in ("yes", "no"):
+            raise ValueError(f"{name} has no mark. Accept or reject it and save again")
+        if new["mark"] == "yes" and not new.get("reason", "").strip():
+            raise ValueError(f"{name} is accepted and has no sentence. Write one and save again")
     known = {i["file"]: i for i in items}
     for new in marked:
         item = known.get(new.get("file"))
-        if new.get("data"):  # a photo that the user adds
+        if new.get("data"):  # an image that the user adds
             data = base64.b64decode(new["data"].split(",", 1)[1])
-            item = {"group": new["group"], "author": "", "license": "added by the user"}
-            item["file"] = new_name(items, "user", new["group"], extension(data))
+            item = {"group": new["group"]}
+            item["file"] = new_name(items, "user_", new["group"], extension(data))
             os.makedirs(os.path.join(folder, "candidates"), exist_ok=True)
             with open(os.path.join(folder, "candidates", item["file"]), "wb") as f:
                 f.write(data)
@@ -111,8 +89,6 @@ def apply(marked):
             continue
         old_place, place = PLACES[item.get("mark", "")], PLACES[new.get("mark", "")]
         item.update({k: new.get(k, "") for k in ("mark", "reason", "rejection")})
-        if new.get("source"):
-            item["source"] = new["source"]
         if old_place != place:
             os.makedirs(os.path.join(folder, place), exist_ok=True)
             shutil.move(os.path.join(folder, old_place, item["file"]), os.path.join(folder, place, item["file"]))
@@ -120,19 +96,18 @@ def apply(marked):
     return items
 
 
-PAGE = """<!doctype html><meta charset="utf-8"><title>Mark the photos</title>
+PAGE = """<!doctype html><meta charset="utf-8"><title>Mark the images</title>
 <style>
 body{font:14px system-ui;margin:0 0 80px;padding:0 16px;background:#1b1d1f;color:#eee}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .card{background:#26292c;border-radius:8px;padding:8px;border:3px solid transparent}
 .yes{border-color:#3fae5a}.no{border-color:#b84a4a}.rejection{display:none}.no .rejection{display:block}
 img{width:100%;height:170px;object-fit:contain;cursor:zoom-in}
-textarea,input[type=text]{width:100%;box-sizing:border-box;background:#111;color:#eee;border:1px solid #444}
-button{margin:4px 6px 0 0;padding:6px 10px}a{color:#8cf}small{color:#aaa;display:block;margin-top:4px}
-footer{position:fixed;bottom:0;left:0;right:0;background:#000;padding:12px 16px}
+textarea{width:100%;box-sizing:border-box;background:#111;color:#eee;border:1px solid #444}
+button{margin:4px 6px 0 0;padding:6px 10px}footer{position:fixed;bottom:0;left:0;right:0;background:#000;padding:12px 16px}
 </style>
-<h1>Mark the photos</h1>
-<p>Accept or reject each photo. Change a reason if it is not yours. Add your own photos below each group, with a reason and where each one comes from. Then press <b>Save</b>.</p>
+<h1>Mark the images</h1>
+<p>Accept or reject each image. Each sentence says why the image is here and what to take from it: change it if it is not right. Add your own images below each group, each with its sentence. Then press <b>Save</b>.</p>
 <main></main><footer><button id="save">Save</button><span id="state"></span></footer>
 <script>
 const items=ITEMS;
@@ -141,19 +116,17 @@ const count=()=>{document.getElementById('state').textContent=[...new Set(items.
 function card(i){
   const c=el('div',{className:'card '+(i.mark||'')});
   const src=i.data||`/photo/${i.mark==='yes'?'accepted':i.mark==='no'?'rejected':'candidates'}/${i.file}`;
-  const why=el('textarea',{value:i.reason||'',placeholder:'Why? One sentence.',oninput:()=>i.reason=why.value});
+  const why=el('textarea',{value:i.reason||'',placeholder:'What to take, and why? One sentence.',oninput:()=>i.reason=why.value});
   const not=el('textarea',{className:'rejection',value:i.rejection||'',placeholder:'Why rejected? (optional)',oninput:()=>i.rejection=not.value});
   const set=m=>()=>{i.mark=m;c.className='card '+m;count()};
   c.append(el('img',{src,onclick:()=>window.open(src)}),why,el('button',{textContent:'Accept',onclick:set('yes')}),el('button',{textContent:'Reject',onclick:set('no')}),not);
   if(i.data)c.append(el('button',{textContent:'Remove',onclick:()=>{items.splice(items.indexOf(i),1);c.remove();count()}}));
-  if(i.data){const from=el('input',{type:'text',placeholder:'Source and permitted use',oninput:()=>i.source=from.value});c.append(from)}
-  else c.append(el('small',{},/^https:/.test(i.source)?el('a',{href:i.source,target:'_blank',textContent:'source'}):i.source||'',` · ${i.author||''} · ${i.license||''}`));
   return c;
 }
 for(const g of new Set(items.map(i=>i.group))){
   const grid=el('div',{className:'grid'},...items.filter(i=>i.group===g).map(card));
   const file=el('input',{type:'file',accept:'.jpg,.jpeg,.png,.webp',multiple:true,onchange:()=>{for(const f of file.files){const r=new FileReader();r.onload=()=>{const i={group:g,name:f.name,data:r.result,mark:'yes',reason:''};items.push(i);grid.append(card(i));count()};r.readAsDataURL(f)}}});
-  document.querySelector('main').append(el('h2',{textContent:g}),grid,el('p',{},'Add your photos: ',file));
+  document.querySelector('main').append(el('h2',{textContent:g}),grid,el('p',{},'Add your images: ',file));
 }
 count();
 document.getElementById('save').onclick=async()=>{
@@ -194,7 +167,7 @@ class Page(http.server.BaseHTTPRequestHandler):
         try:
             items = apply(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
         except ValueError as error:
-            return self.reply(400, f"{error}. Remove it and save again.".encode())
+            return self.reply(400, f"{error}.".encode())
         self.reply(204)
         for place in ("yes", "no", ""):
             print(PLACES[place], sum(1 for i in items if i.get("mark", "") == place), flush=True)
@@ -205,17 +178,13 @@ class Page(http.server.BaseHTTPRequestHandler):
 
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-parser.add_argument("command", choices=["fetch", "review"])
+parser.add_argument("command", choices=["review"])
 parser.add_argument("folder")
-parser.add_argument("prefix", nargs="?")
 parser.add_argument("--port", type=int, default=8010)
 opt = parser.parse_args()
 folder = os.path.abspath(opt.folder)
-if opt.command == "fetch":
-    if not opt.prefix:
-        parser.error("fetch needs a prefix, for example A2 or B2")
-    fetch(opt.prefix)
-else:
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", opt.port), Page)
-    print(f"Open http://127.0.0.1:{opt.port}/", flush=True)
-    server.serve_forever()
+if broken(load()):
+    parser.error("no image file, or a bad file name: " + ", ".join(broken(load())))
+server = http.server.ThreadingHTTPServer(("127.0.0.1", opt.port), Page)
+print(f"Open http://127.0.0.1:{opt.port}/", flush=True)
+server.serve_forever()

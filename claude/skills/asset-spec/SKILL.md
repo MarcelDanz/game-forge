@@ -27,7 +27,6 @@ role: quest giver
 requirements: [AR2-R2]     # the art requirements that the asset must meet
 template:                 # optional. Empty by default
 height_m: 1.72            # the total height of the model, with hair and gear
-concept: full             # full, or simple for a simple prop
 moving_parts: []          # names of the parts that move
 camera_distance_m: [2, 6] # nearest and farthest distance in the game
 budget:                   # copy the values from the art document
@@ -40,7 +39,7 @@ rig:                      # a rigid asset: rig: none
   face_shapes: none
   secondary_motion: [coat]
 animations: [idle, walk, talk] # a rigid asset: []
-references: []            # the concept step adds the image paths
+references: []            # the concept step adds the images of the board
 status: draft             # draft, "<step> in progress", "<step> passed", done
 ```
 
@@ -61,8 +60,8 @@ Has watched the lamp for forty years. The sea air bleached the coat.
 <!-- What the finished asset must do, beyond the final list of the pipeline. -->
 - The lamp is visible from 6 m.
 
-## Shape and materials
-<!-- Empty at first. The concept steps B3 to B6 fill it. -->
+## Reference board
+<!-- Empty at first. The concept step fills it. -->
 ````
 
 Wrong: `- Cool gear.` No check can answer yes or no, and there is no reason.

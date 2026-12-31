@@ -4,14 +4,12 @@
 # Usage:
 #   bash .claude/scripts/asset.sh render <file.blend|file.glb> <out folder> [options]
 #   bash .claude/scripts/asset.sh check <file.blend|file.glb> [--sheet <asset sheet>]
-#   bash .claude/scripts/asset.sh compare <render.png> <reference.png> <overlay.png>
-#   bash .claude/scripts/asset.sh sheet <out.png> <view.png>... [--gray]  views on one baseline
 #   bash .claude/scripts/asset.sh load <file.glb>...     import and load into a scene
 # The options of each command are at the top of asset/<command>.py.
 
 case $1 in
-  render|check|compare|sheet|load) ;;
-  *) sed -n '2,10p' "$0" >&2; exit 1 ;;
+  render|check|load) ;;
+  *) sed -n '2,8p' "$0" >&2; exit 1 ;;
 esac
 command=$1; shift
 

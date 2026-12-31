@@ -7,7 +7,7 @@ A Claude suite for developing video games.
 - Claude Code
 - Godot >=4.7
 - Blender >=5.1 (only for 3D work)
-- ComfyUI (only for the concept images of 3D work, see "ComfyUI")
+- ComfyUI (only for the texturing step of 3D work, see "ComfyUI")
 - `jq` (the hooks need it)
 - Git LFS
 - `uv` (installs `gdtoolkit` and runs the Blender MCP server)
@@ -70,7 +70,7 @@ Do the steps for your system. Then install the suite in your game project.
 
 ### ComfyUI (macOS)
 
-ComfyUI is only for the texturing step of the 3D asset pipeline (StableGen, phase 4 of TE2). Concept images come from an external image service. The install and the start flags are tested on an M1 Max with 32 GB. The StableGen model install is not tested yet. The models need approximately 30 GB of disk space.
+ComfyUI is only for the texturing step of the 3D asset pipeline (StableGen, phase 4 of TE2). The install and the start flags are tested on an M1 Max with 32 GB. The StableGen model install is not tested yet. The models need approximately 30 GB of disk space.
 
 1. Install ComfyUI and its command line tools. The workspace is `~/comfy/ComfyUI`. If the installer asks for the GPU, select Apple Silicon. You need `uv` from step 1 of "macOS". If the shell says `command not found: uv`, add Homebrew to the path, then add the same line to `~/.zprofile`:
 
@@ -149,9 +149,9 @@ For pull requests, the project needs a GitHub remote and the `gh` command.
 
 Documents and the story are on `main`. Each story gets its own branch and worktree in `.claude/worktrees/`. All tasks run there. When all reviews pass, the branch is pushed, a pull request is opened, and the worktree is removed. You merge the pull request. A story that fails is thrown away and started again, at most three times.
 
-## Concept images of 3D assets
+## Art style and concept of 3D assets
 
-You make them in an image service, for example ChatGPT. Follow [claude/conventions/asset-concept-conventions.md](claude/conventions/asset-concept-conventions.md) step by step. In a game project, the file is `.claude/conventions/asset-concept-conventions.md`.
+Each of them is a mood board: images from the internet, each with one sentence that says what to take and why. The agents search the images. You accept, reject, and change them on a local page, and can add your own. See [the mood board conventions](claude/conventions/mood-board-conventions.md), [the style guide](claude/conventions/style-guide-conventions.md), and [the asset concept](claude/conventions/asset-concept-conventions.md). To make concept art yourself, without agents, follow [the process for humans](claude/conventions/asset-concept-process-human.md).
 
 ## Reference images
 
