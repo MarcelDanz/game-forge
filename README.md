@@ -147,7 +147,7 @@ For pull requests, the project needs a GitHub remote and the `gh` command.
 
 ## How a story runs
 
-Documents and the story are on `main`. Each story gets its own branch and worktree in `.claude/worktrees/`. All tasks run there. When all reviews pass, the branch is pushed, a pull request is opened, and the worktree is removed. You merge the pull request. A story that fails is thrown away and started again, at most three times.
+Documents and the story are on `main`. Each story gets its own branch and worktree in `.claude/worktrees/`. All tasks run there. When all reviews pass, the branch is pushed, a pull request is opened, and the worktree is removed. You merge the pull request. A story that fails is thrown away and started again, at most three times. An asset task is different: `asset-pipeline` continues with fix loops and does not start again.
 
 ## Art style and concept of 3D assets
 

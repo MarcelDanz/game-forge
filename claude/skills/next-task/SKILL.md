@@ -61,13 +61,13 @@ Then find the next task. If no task is left, go to `End of the feature`.
 
 ## Asset task
 
-A task with the owner `asset-pipeline` makes one 3D asset. Set its status, then run the `asset-pipeline` skill in this session. Start no owner agent and no separate reviewer: the skill does both for each step. It also has its own fix loops and attempts. They replace `Fix loop` and `Failed attempt` for this task.
+A task with the owner `asset-pipeline` makes one 3D asset. Set its status, then run the `asset-pipeline` skill in this session. Start no owner agent and no separate reviewer: the skill does both for each step. It also has its own fix loop. `Fix loop` and `Failed attempt` do not apply to this task, also when a later review finds a fault of the asset.
 
 When the asset is done, set the task to `done`. If the skill stops for the user, keep the task `in progress`. If the asset cannot pass, set it to `blocked`.
 
 ## Fix loop
 
-This loop is for each failed review: a task, the whole feature, or the tester.
+This loop is for each failed review: a task, the whole feature, or the tester. A fault of an asset uses the fix loop of `asset-pipeline` instead.
 
 1. Start a new `Owner` agent. Give it the task ID and the findings. For a finding of the whole feature, give it to the owner of the affected task.
 2. Review again with the same scope.

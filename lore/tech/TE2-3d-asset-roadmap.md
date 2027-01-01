@@ -19,7 +19,7 @@ The user set this order.
 |---|---|---|
 | 1 | The move of the suite files. One minimal design and art-style document for one full character, with its animations, props, and items. Current process. Two short files that link to each other. It is not the asset sheet | None |
 | 2 | The full character, made with the current process. A local web viewer. The result is the first committed benchmark | B1 |
-| 3 | New: asset sheet, concept, and validation with a score. The 3D creation stays the current one. The asset sheets and references are frozen | B2 (all agents `medium`), B2x (one agent `xhigh`) |
+| 3 | New: asset sheet, concept, and validation with a score. The 3D creation stays the current one. The asset sheets and references are frozen | B2 (all agents `medium`). Then B2x, B2f, and B2fx, which change only the model or the effort of `blender-artist` |
 | 4 | New: all other steps of TE1. The run uses the frozen inputs of phase 3. Each step output is frozen for later iterations | B3 |
 | 5 | New: template creation and optional template use | B4 (MPFB template), B5 (no template) |
 | 6 | Experiments on single steps with different methods. Not planned yet | Open |
@@ -41,7 +41,7 @@ Reason: A difference then comes from the changed step, not from the input.
 TE2-R5: The benchmark is in the folder `benchmark/` of this repository. Only `benchmark/inputs/` and `benchmark/runs/` are committed.
 Reason: The inputs and the results stay together with the suite that made them.
 
-TE2-R6: All runs use the same working copy. It is cleaned after each run. A run does not read the outputs of earlier runs. Exception: an experiment on one step can name the frozen inputs to use for specific steps.
+TE2-R6: All runs use the same working copy. It is cleaned after each run. A run does not read the outputs of earlier runs. Exceptions: an experiment on one step can name the frozen inputs to use for specific steps. B2x, B2f, and B2fx run in the session of B2, without a clean-up between them (see "Runs with a different Blender step").
 Reason: An agent that sees an old result can copy it. The comparison is then wrong.
 
 TE2-R7: The suite commit of each stored run has a tag in this repository, for example `bench-B1`. (guess)
@@ -84,7 +84,7 @@ Reason: The benchmark compares how the assets are made. Their use in a game is n
 | Session | Folder | Work |
 |---|---|---|
 | Suite | Root of this repository | Suite changes, viewer, installation, clean-up, storage of results and inputs |
-| Run | `benchmark/workspace/` | Documents of the test game, project setup, and one benchmark run. Each run has a new session |
+| Run | `benchmark/workspace/` | Documents of the test game, project setup, and one benchmark run. Each run has a new session. Exception: B2x, B2f, and B2fx use the session of B2 |
 | Score | `benchmark/workspace/` | Scores a stored result. New session |
 
 The tables below use these names. "User" in the session column means work outside a session.
@@ -98,15 +98,17 @@ The tables below use these names. "User" in the session column means work outsid
 | 1 | Commit the suite changes. Set the tag `bench-<id>`. Check that `git status --porcelain claude/` is empty and that `claude/` is equal to the tag, because `install.sh` copies the files on the disk. If the clone skipped Git LFS, run `git lfs pull --include "claude/**"` | Suite |
 | 2 | Clean the workspace. See "Clean state" | Suite |
 | 3 | Install a fresh suite in the workspace. Do not commit it. Set `"autoMemoryEnabled": false` in `.claude/settings.json` of the workspace | Suite |
-| 4 | Copy the inputs of the run into the workspace. Commit them there on `main`. For an effort test, change the agent file there | Suite |
+| 4 | Copy the inputs of the run into the workspace. Commit them there on `main` | Suite |
 | 5 | Open an empty Blender scene. Start ComfyUI if the run uses it | User |
 | 5a | Start the run session. Give it the run ID, the inputs, and the instruction below | Suite |
-| 6 | Run the process with the normal fix loops and attempts of `next-task`. Stop when all reviews pass, before `story.sh finish`. The workspace has no remote, so skip the push and the PR | Run |
+| 6 | Run the process with the normal fix loops and attempts of `next-task`. Asset tasks use the limits of the installed `asset-pipeline` skill. Stop when all reviews pass, before `story.sh finish`. The workspace has no remote, so skip the push and the PR | Run |
 | 7 | If all reviews passed: copy the result from the story worktree to `benchmark/runs/<id>/`, write `run.json`, and add the run to the index. Do not commit | Suite |
 | 8 | Look at the result in the viewer. Accept or reject it | User |
 | 9 | If the user accepts: copy the files that are to be frozen to `benchmark/inputs/`. Commit | Suite |
-| 10 | If the reviews failed three attempts or the user rejects: remove the run folder and its index entry, and delete the tag. For B1 and B2, stop and ask the user | Suite |
+| 10 | If the run reached a limit without a pass or the user rejects: remove the run folder and its index entry, and delete the tag. For B1 and B2, stop and ask the user | Suite |
 | 11 | Clean the workspace | Suite |
+
+B2x, B2f, and B2fx change some of these steps. See "Runs with a different Blender step".
 
 Each pipeline step saves its output in its own file (TE1-R15). All files thus still exist in step 9, before the clean-up. A failed result is not kept, also not its asset sheets and references.
 
@@ -147,7 +149,7 @@ Each agent file has `effort: medium`. The main session also uses `medium`. The s
 
 No run sets `CLAUDE_CODE_EFFORT_LEVEL`, because this variable overrides the agent files ([source](https://code.claude.com/docs/en/model-config)).
 
-To test one agent at a different effort, change `effort` in its file in `benchmark/workspace/.claude/agents/` only. Do this before the session starts. The files in `claude/` do not change.
+To test one agent at a different model or effort, the main session of the run gives `model` and `effort` in each call that starts this agent. The agent files do not change.
 
 ### Instruction
 
@@ -159,6 +161,7 @@ Do not read, search, or copy the outputs of earlier runs. These are:
 - benchmark/runs/ of the suite repository
 - files in benchmark/inputs/ that this run does not name
 - .blend files and renders that this run did not make and does not name as an input
+- files of other story branches and worktrees of the workspace
 If you see such an output, stop and report it.
 Stop when all reviews pass. Do not run story.sh finish. Do not delete reports/.
 Report the fix loops and the attempts for each task.
@@ -180,9 +183,9 @@ A frozen folder does not change. A changed input gets a new folder.
 | Folder in `benchmark/inputs/` | Content | Used by |
 |---|---|---|
 | `phase-1/` | Design file and art file | B1 |
-| `phase-1b/` | The files of `phase-1/`, without the hair side detail in the design file | B2, B2x, B3, B4, B5 |
+| `phase-1b/` | The files of `phase-1/`, without the hair side detail in the design file | B2, B2x, B2f, B2fx, B3, B4, B5 |
 | `phase-2/` | Technical document | All runs |
-| `phase-3/` | Asset sheets and their reference boards | B2x, B3, B4, B5 |
+| `phase-3/` | Asset sheets and their reference boards | B2x, B2f, B2fx, B3, B4, B5 |
 | `phase-4/` | Output of each step of B3 | Phase 6 |
 
 ### Content of `benchmark/runs/<id>/`
@@ -199,9 +202,9 @@ A frozen folder does not change. A changed input gets a new folder.
 | Suite commit | The tag `bench-<id>` |
 | Input folders, template | The start text of the run |
 | Models | `Agent-Model` footers of the commits in the workspace |
-| Effort | The effort of the run session, and `effort` in each agent file of the workspace |
+| Effort | The effort of the run session, and `effort` in each agent file of the workspace. For B2x, B2f, and B2fx, also the `model` and `effort` of the `blender-artist` calls |
 | Time | Commit times of the run. For each step: the status commits of the asset sheet |
-| Tokens | Usage display of the run session. Values for each step are often not available |
+| Tokens | Usage display of the run session. Values for each step are often not available. For the runs in the session of B2, the difference between the start and the end of each run (guess) |
 | Tool versions | Version output of Claude Code, Godot, Blender, and ComfyUI |
 | Fix loops, attempts | Report of the run session |
 | Manual help | The user |
@@ -342,27 +345,49 @@ Goal: measure the effect of a clear input and a score.
 | P3-10 | Run B2, asset tasks | Run | Main session with `asset-pipeline`. It starts `art-director`, `concept-artist`, `blender-artist`, and `asset-reviewer` |
 | P3-11 | Not used (TE2-R12) | | |
 | P3-12 | Store B2. Freeze the asset sheets and the reference boards in `benchmark/inputs/phase-3/`. Set `status` in the frozen sheets to `2 passed`, so that later runs start at step 3. Commit | Suite | Main session |
-| P3-13 | Run B2x with the same suite commit as B2 and the frozen inputs. `asset-pipeline` starts at the 3D creation. Only `blender-artist` has `effort: xhigh`. Store B2x | Run, Suite | As P3-9 and P3-10, without `art-director` and `concept-artist` |
+| P3-13 | Run B2x, then B2f, then B2fx, as "Runs with a different Blender step" says. Store each run | Run, Suite | As P3-9 and P3-10, without `art-director` and `concept-artist` |
 | P3-14 | Score B1 one time. Make its fixed renders first | Score | `asset-reviewer` |
-| P3-15 | Compare B1, B2, and B2x | User | User |
+| P3-15 | Compare B1, B2, B2x, B2f, and B2fx | User | User |
 
 - `asset-pipeline` makes the asset sheet and the reference board in the asset task, in the story worktree.
 - B2 adds only the concept step and the final review. The 3D creation stays the current one. A blockout step comes in a later run.
 - The inputs of B2 are `phase-1b/` and `phase-2/`. Copy `phase-1b/` over the documents of the tag `clean`.
 - The art file of `phase-1b/` gives the art style, so no run makes a style guide.
-- The user decided that only `blender-artist` gets `xhigh` in B2x.
-- The user accepted that B2x uses the inputs of B2. Only the 3D creation and the validation run again.
 - B1 did not see the reference boards. Its score for the criterion "Concept" is thus only information. B1 stays stored with each score.
+
+#### Runs with a different Blender step
+
+The user decided these runs. They use the inputs from the concept step of B2. Only the 3D creation and the validation run again, and only `blender-artist` changes.
+
+| Run | `blender-artist` model | `blender-artist` effort |
+|---|---|---|
+| B2 | Opus | `medium` |
+| B2x | Opus | `xhigh` |
+| B2f | Fable | `medium` |
+| B2fx | Fable | `xhigh` |
+
+- B2x, B2f, and B2fx start after B2 made all assets (character and props), passed, and P3-12 is done.
+- They run in the session of B2, one after the other, with new subagents. They use the suite install of B2. Their tags `bench-<id>` are on the suite commit of B2.
+- Do not clean the workspace before the last of these runs is stored. Steps 2, 3, and 5a of "Steps of a run" do not apply. The user opens an empty Blender scene before each run.
+- Before B2x, commit the asset sheets and the boards of `phase-3/` on `main` of the workspace, with the status `2 passed`. `main` gets no B2 model, render, or review report.
+- Each run has its own story with its own `Branch:` line, so `story.sh` makes a new branch from `main`. With the story of B2, it would use the branch of B2 again.
+- Each run starts at the 3D creation.
+- Before each of B2x, B2f, and B2fx starts, the suite session moves `reports/asset-pipeline/` of the workspace main checkout to `benchmark/runs/<id of the run before>/asset-pipeline/`. After B2fx, it moves the folder to `benchmark/runs/B2fx/asset-pipeline/`. If the run before is not stored, it deletes the folder. The runs use the same asset IDs, so a run would else get the loop and attempt counts of the run before.
+- Each new `blender-artist` gets the same brief: only the asset sheet and its board. The main session gives it no hints about faults of earlier models. User comments on a model of one run do not go to other runs.
+- User design decisions from B2 are in the asset sheets, so all runs get them.
+- `asset-reviewer` has the same model and effort in all four runs. The limits are also the same.
+- B2, B2x, B2f, and B2fx use the suite of the tag `bench-B2`: four fix loops in one attempt, and three attempts for each step. The later change of TE1-R16 (TE3-F16) does not apply to them, so that the comparison stays fair. Do not install a newer suite before B2fx is stored.
+- B3 and later runs use the new limits. They thus differ from B2 also in this point.
 
 User: approve the installs. Approve the asset sheets. Mark the images of each board. Check the calibration. Compare the runs.
 
-Deliverables: the skills, agents, and scripts above, `benchmark/inputs/phase-3/`, `benchmark/runs/B2/`, `benchmark/runs/B2x/`, scores for B1.
+Deliverables: the skills, agents, and scripts above, `benchmark/inputs/phase-3/`, `benchmark/runs/B2/`, `benchmark/runs/B2x/`, `benchmark/runs/B2f/`, `benchmark/runs/B2fx/`, scores for B1.
 
 Done when:
 
 - The user approved the asset sheets and the images of their boards.
 - B2 passed and is stored. If B2 fails, the user decides.
-- B2x passed and is stored, or failed.
+- B2x, B2f, and B2fx each passed and are stored, or failed.
 - B1 has scores.
 - The viewer shows all stored runs.
 
@@ -440,7 +465,7 @@ Not planned yet. The first ideas are the shape experiments in TE1, and a blockou
 | A tool does not run well on the Mac | The benchmark shows it. Then select a smaller model or a different tool |
 | The reviewer gives wrong scores | Calibrate it. The user looks at the runs in the viewer |
 | `asset-shape` or `asset-mesh` fails for a character without a template | B3 and B5 do not pass. B4 can still pass |
-| A run reads an old output | Clean the workspace, turn off the auto memory, and give the instruction to each agent. Do an affected run again |
+| A run reads an old output | Clean the workspace, turn off the auto memory, and give the instruction to each agent. In the session of B2, the instruction and the separate branches are the only protection. Do an affected run again |
 | Git LFS is larger than 10 GiB, or each clone of the suite downloads all runs | Keep `.blend` files only for frozen step outputs and templates. Clone with `GIT_LFS_SKIP_SMUDGE=1` when the runs are not necessary |
 | The workspace is only local and gets lost | The inputs and results are in this repository. Make the workspace and the setup story again |
 | The workspace gets lost, and with it the worktree hook | Make the hook again. See "Worktree hook" |

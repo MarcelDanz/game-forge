@@ -1,6 +1,6 @@
 ---
 name: asset-pipeline
-description: Use this skill in the main session to run a task whose owner is asset-pipeline. It runs the steps of one 3D asset, the review after each step, the fix loops, and the resets.
+description: Use this skill in the main session to run a task whose owner is asset-pipeline. It runs the steps of one 3D asset, the review after each step, and the fix loops.
 ---
 
 # ASSET-PIPELINE
@@ -28,11 +28,10 @@ Step 2 needs an art style, see "Does the project have a style" of `.claude/conve
    bash .claude/scripts/asset-status.sh count AR5-A1 3
    ```
 
-2. Set the status and count the attempt:
+2. Set the status:
 
    ```bash
    bash .claude/scripts/asset-status.sh set lore/art/assets/AR5-A1_keeper.md 3 "in progress"
-   bash .claude/scripts/asset-status.sh log AR5-A1 3 attempt
    ```
 
 3. Start the agent of the step. Give it the asset ID, the sheet, and the task ID. It commits its output.
@@ -49,7 +48,7 @@ Step 2 needs an art style, see "Does the project have a style" of `.claude/conve
 |---|---|
 | `approved` or `approved with suggestions` | Ask the user to approve the output. Then set the step to `passed` |
 | `changes needed`, the cause is this step | Run a fix loop |
-| `changes needed`, the cause is an earlier step | Reset to before that step, and do it again |
+| `changes needed`, the cause is an earlier step | Run a fix loop of the earlier step |
 | `not assessed` | Stop. Tell the user what did not run |
 
 The review of step 3 is also step 11.
@@ -84,9 +83,11 @@ The process is in `.claude/conventions/asset-concept-conventions.md`. The user r
 
 Give each new agent the asset ID and what the user said. A restarted session starts `concept-artist`: it finds its step from the files.
 
-Step 2 has no limit of loops and no reset. The user decides each round, and a reset removes the images of the user.
+Step 2 has no limit of loops. The user decides each round.
 
-## Fix loop and reset
+## Fix loop
+
+These limits replace `Fix loop` of `orchestration-conventions.md` and `next-task`, and `Failed attempt` of `next-task`.
 
 1. Count the loop, then start a new agent of the step with the findings. Review again.
 
@@ -94,18 +95,14 @@ Step 2 has no limit of loops and no reset. The user decides each round, and a re
    bash .claude/scripts/asset-status.sh log AR5-A1 3 loop
    ```
 
-2. Each step except step 2 gets at most four fix loops in one attempt. After the fourth, reset the step and start a new attempt:
+2. A step has one attempt with at most 12 fix loops. Step 2 has no limit. Reason: asset work is much more iterative than code work. Each loop fixes more errors than it adds, so a new start loses progress.
+3. After the 12th failed fix loop, stop and ask the user. Do not reset the step, and do not start it again from zero.
 
-   ```bash
-   bash .claude/scripts/asset-status.sh reset lore/art/assets/AR5-A1_keeper.md 3
-   ```
+When a later review finds the cause in an earlier step, run a fix loop of that step. Then run the later steps again on their existing output. Each of these runs is a fix loop of its step.
 
-3. A new agent does the new attempt. Give it no information from the failed attempt.
-4. A step has three attempts. After the third failed attempt, stop and ask the user.
+Example: the review of step 3 finds a wrong height in the asset sheet. `art-director` corrects the sheet (a loop of step 1). Then `blender-artist` adapts the model (a loop of step 3).
 
-Step 1 has no automatic reset, because it has no passed step before it. After the fourth loop, stop and ask the user.
-
-When a later review finds the cause in step 2, do not reset. Ask the user what to change in the board, then run step 2 again.
+When the cause is in step 2, ask the user what to change in the board, then run step 2 again.
 
 ## Do not
 

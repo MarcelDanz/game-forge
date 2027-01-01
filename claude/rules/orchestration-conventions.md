@@ -56,6 +56,8 @@ Example: a download in a browser opens a save dialog. It is not allowed. `WebFet
 
 ## Fix loop
 
+These limits are for code tasks. Asset tasks have other limits, see `Asset tasks`.
+
 - One attempt covers the whole story. Each failed review gets up to three fix loops.
 - If the findings stay, delete the branch and the worktree of the story. Start the next attempt from `main` with new agents with a clean context.
 - After the third failed attempt, stop. Ask the user for help.
@@ -65,7 +67,7 @@ Example: a download in a browser opens a save dialog. It is not allowed. `WebFet
 A task with the owner `asset-pipeline` is different in three points:
 
 - The main session runs the `asset-pipeline` skill and starts the agent of each step.
-- Its fix loops and attempts are per step, not per story. The skill gives the limits.
+- `Fix loop` does not apply. The fix loops are per step, and the `asset-pipeline` skill gives the limit. This also applies when a later review finds a fault of the asset. Do not throw away a story because of an asset.
 - The asset sheets and reference boards are made in the story worktree, not on `main`.
 
 ## Blocked work
