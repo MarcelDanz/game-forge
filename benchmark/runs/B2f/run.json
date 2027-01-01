@@ -1,0 +1,13 @@
+{
+  "suite_commit": "bench-B2f (28edf35)",
+  "inputs": ["benchmark/inputs/phase-1b", "benchmark/inputs/phase-2", "benchmark/inputs/phase-3"],
+  "template": "none",
+  "models": ["claude-fable-5-2 (blender-artist, from the commit trailers)", "main session and asset-reviewer: not available"],
+  "effort": { "session": "not available", "agents": "medium" },
+  "time": "5 h 13 min (first to last commit). The part that waited for the user is not available",
+  "tokens": "2.6 M for the agents (makers 1.09 M, reviewers 1.55 M). The main session is not available",
+  "tool_versions": { "Claude Code": "not available", "Godot": "4.8.stable", "Blender": "5.3.1", "ComfyUI": "not available" },
+  "fix_loops": 4,
+  "attempts": 1,
+  "manual_help": "The user accepted the character although review 5 said changes needed, and kept the faults of the fins (S3-T4 is blocked)"
+}
