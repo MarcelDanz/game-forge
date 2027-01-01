@@ -1,0 +1,13 @@
+{
+  "suite_commit": "bench-B2 (28edf35)",
+  "inputs": ["benchmark/inputs/phase-1b", "benchmark/inputs/phase-2"],
+  "template": "none",
+  "models": ["claude-sonnet-5-6 (main session)", "claude-opus-5-6 (planner, art-director, concept-artist, blender-artist, asset-reviewer)"],
+  "effort": { "session": "medium", "agents": "medium" },
+  "time": "31 h 15 min (first to last commit), of which 24 h 49 min waited for the user to mark the board images",
+  "tokens": "not available",
+  "tool_versions": { "Claude Code": "2.1.358", "Godot": "4.8.stable", "Blender": "5.3.1", "ComfyUI": "not available" },
+  "fix_loops": 4,
+  "attempts": 1,
+  "manual_help": "The user changed the specification, added 8 board images, marked the images, and asked for the export of the prop files"
+}

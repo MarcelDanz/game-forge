@@ -1,0 +1,8 @@
+{
+  "character silhouette": 4, "character proportions": 4, "character face": 4, "character surface": 4, "character materials": 4,
+  "character deformation": 4, "character motion": 4, "character style": 4, "character concept": 4,
+  "character texel density": "pass", "character mesh": "pass",
+  "mask silhouette": 4, "mask proportions": 5, "mask surface": 4, "mask materials": 4, "mask style": 4, "mask concept": 5,
+  "device silhouette": 5, "device proportions": 5, "device surface": 4, "device materials": 4, "device style": 5, "device concept": 5,
+  "fins silhouette": 4, "fins proportions": 5, "fins surface": 4, "fins materials": 4, "fins style": 5, "fins concept": 5
+}

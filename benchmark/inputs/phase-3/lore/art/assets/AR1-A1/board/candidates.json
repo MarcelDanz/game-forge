@@ -1,0 +1,555 @@
+[
+ {
+  "file": "shape_01.jpg",
+  "group": "shape",
+  "reason": "Take the front, side, and back views of the slim boy with wild hair, because they show how the hair mass sits on a thin neck; do not take the loose clothes.",
+  "mark": "no",
+  "rejection": "body not clearly visible."
+ },
+ {
+  "file": "shape_02.jpg",
+  "group": "shape",
+  "reason": "Take the thin arms and legs and the slightly large hands and feet, because AR1-R2 gives this shape to the boy; do not take the clothes.",
+  "mark": "no",
+  "rejection": "too young."
+ },
+ {
+  "file": "shape_03.jpg",
+  "group": "shape",
+  "reason": "Take the step between the boy of 10 years and the boy of 15 years, because Nerit is 13 years old and 5.5 heads high.",
+  "mark": "no",
+  "rejection": "unclear."
+ },
+ {
+  "file": "shape_04.jpg",
+  "group": "shape",
+  "reason": "Take the four views of one body, because they show the depth of the chest, the back, and the legs that a front view hides; do not take the clothes.",
+  "mark": "no",
+  "rejection": "not four views."
+ },
+ {
+  "file": "hands_01.jpg",
+  "group": "hands",
+  "reason": "Take the simple hand with soft planes and clear knuckles, because the hands are slightly large and are near the camera.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "hands_02.png",
+  "group": "hands",
+  "reason": "Take the blocks of the palm, the thumb, and the fingers, because they show where the five separate fingers bend.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "hands_03.jpg",
+  "group": "hands",
+  "reason": "Take the edge loops around the finger joints, because the fingers must bend around the gear without a break.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "hands_04.jpg",
+  "group": "hands",
+  "reason": "Take the closed hand and the pointed thumb, because pose_boast points a thumb and the hands hold gear.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "feet_01.jpg",
+  "group": "feet",
+  "reason": "Take the simple toes and the round heel, because the bare feet are visible in walk-loop.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "feet_02.jpg",
+  "group": "feet",
+  "reason": "Take the sole, the arch, and the heel, because the walk shows the bottom of the foot.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "feet_03.jpg",
+  "group": "feet",
+  "reason": "Take the steps from the simple block to the toes, because they show which planes a painted foot needs.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "feet_04.jpg",
+  "group": "feet",
+  "reason": "Take the thin ankle above the wide foot, because the wetsuit ends at the ankle of a slim boy.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "wetsuit_01.png",
+  "group": "wetsuit",
+  "reason": "Take the teal and dark panels and the thick knee panels, because the suit has these two colors and a plain cut; do not take the logo.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "wetsuit_02.jpg",
+  "group": "wetsuit",
+  "reason": "Take the seams across the shoulders and the back, because the camera shows the back and the two fin loops sit there.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "wetsuit_03.jpg",
+  "group": "wetsuit",
+  "reason": "Take the panel lines in the front and back views and the ends at the wrist and the ankle, because the suit stops there and the feet are bare; do not take the adult body.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "wetsuit_04.jpg",
+  "group": "wetsuit",
+  "reason": "Take the plain dark body with sleeves in a second color, because large plain panels are easy to read from 4 m; do not take the adult body or the bright blue.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "scarf_01.jpg",
+  "group": "scarf",
+  "reason": "Take the plain cream cloth and the narrow width, because the scarf has no pattern and no other decoration.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "scarf_02.jpg",
+  "group": "scarf",
+  "reason": "Take the wrap around the neck and the thin loose end behind the back, because the end trails in run-loop; make the wrap less thick.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "scarf_03.jpg",
+  "group": "scarf",
+  "reason": "Take the long curve of the loose end in the wind, because the scarf must show the movement of loose cloth.",
+  "mark": "no",
+  "rejection": ""
+ },
+ {
+  "file": "scarf_04.jpg",
+  "group": "scarf",
+  "reason": "Take the overlaps of the cloth around the neck, because they show where the layers go; do not take the large knots.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "hair_01.jpg",
+  "group": "hair",
+  "reason": "Take the large, thick clumps with pointed, curved ends, because the hair must be one mass of broad clumps and not thin strands.",
+  "mark": "no",
+  "rejection": "bad quality."
+ },
+ {
+  "file": "hair_02.jpg",
+  "group": "hair",
+  "reason": "Take the top right style with its different directions of the clumps, because wild hair needs an irregular silhouette.",
+  "mark": "no",
+  "rejection": "wrong style."
+ },
+ {
+  "file": "hair_03.png",
+  "group": "hair",
+  "reason": "Take the side and back views of the messy hair, because they show how the clumps cover the back of the head.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "hair_04.jpg",
+  "group": "hair",
+  "reason": "Take the painted light areas on brown clumps, because the hair has two tones without thin strands.",
+  "mark": "no",
+  "rejection": "bad example"
+ },
+ {
+  "file": "hair_05.jpg",
+  "group": "hair",
+  "reason": "Take the change from dark brown roots to lighter ends, because the sun bleached the tips of the hair.",
+  "mark": "no",
+  "rejection": "the image shows the opposite than the text explains."
+ },
+ {
+  "file": "face_01.jpg",
+  "group": "face",
+  "reason": "Take the calm young face with a small nose and one hard shadow edge, because the face uses two painted tones.",
+  "mark": "no",
+  "rejection": "too serious and adult."
+ },
+ {
+  "file": "face_02.jpg",
+  "group": "face",
+  "reason": "Take the thick dark upper lid and the steps of the iris color, because the eyes are large; use a sea green iris and only one small highlight.",
+  "mark": "no",
+  "rejection": "not clear enough."
+ },
+ {
+  "file": "face_03.jpg",
+  "group": "face",
+  "reason": "Take the wide grin that pushes the cheeks up, because grin_right needs a clear change of the cheek.",
+  "mark": "no",
+  "rejection": "too stylized."
+ },
+ {
+  "file": "face_04.jpg",
+  "group": "face",
+  "reason": "Take the simple changes of the eyebrows and the mouth, because the smirk and the raised eyebrow must be visible from 1.5 m.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "face_05.jpg",
+  "group": "face",
+  "reason": "Take the tan skin and the large eyes on a 3D boy, because they show the size of the eyes on a round head; do not take the painted skin detail.",
+  "mark": "no",
+  "rejection": "wrong style."
+ },
+ {
+  "file": "shell_cords_01.jpg",
+  "group": "shell_cords",
+  "reason": "Take the white shells on the brown cord with small knots, because Nerit has these colors on his left wrist.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "shell_cords_02.jpg",
+  "group": "shell_cords",
+  "reason": "Take the size of the shells on the wrist, because the shells must be visible but must not stop the bend of the hand.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "shell_cords_03.jpg",
+  "group": "shell_cords",
+  "reason": "Take the space between the shells and the cord, because separate shells are easy to read from 1.5 m; use brown cord.",
+  "mark": "no",
+  "rejection": "duplication of another image."
+ },
+ {
+  "file": "pouch_01.png",
+  "group": "pouch",
+  "reason": "Take the open top with a hand in it, because the right hand takes the device from the pouch in check_device.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "pouch_02.jpg",
+  "group": "pouch",
+  "reason": "Take the flat shape and its position on the thigh, because the pouch must stay near the leg in a crouch; do not take the closed top.",
+  "mark": "no",
+  "rejection": "misleading"
+ },
+ {
+  "file": "pouch_03.jpg",
+  "group": "pouch",
+  "reason": "Take the position on the side of the thigh and the strap around the leg, because they show how the pouch stays in its place.",
+  "mark": "no",
+  "rejection": "ninja anime example"
+ },
+ {
+  "file": "pouch_04.jpg",
+  "group": "pouch",
+  "reason": "Take the gray-brown cloth and the thick seams, because they make the pouch different from the smooth suit; do not take the flap or the belt.",
+  "mark": "no",
+  "rejection": "puch should be same as suit."
+ },
+ {
+  "file": "loops_01.jpg",
+  "group": "loops",
+  "reason": "Take the simple dark elastic loop, because the loops on the hip and on the back are plain.",
+  "mark": "no",
+  "rejection": "nope."
+ },
+ {
+  "file": "loops_02.jpg",
+  "group": "loops",
+  "reason": "Take the loop that goes tightly around a strap, because the same loop holds the mask strap on the left hip.",
+  "mark": "no",
+  "rejection": "nope."
+ },
+ {
+  "file": "loops_03.jpg",
+  "group": "loops",
+  "reason": "Take the object that hangs flat at the hip, because the mask is stored there and must not float; Use the mask strap to hang the mask.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "loops_04.jpg",
+  "group": "loops",
+  "reason": "Take the short loop that holds the glasses near the body, because the mask must be near the hip in all clips; do not take the metal clip.",
+  "mark": "no",
+  "rejection": "not applicable to mask."
+ },
+ {
+  "file": "mask_01.jpg",
+  "group": "mask",
+  "reason": "Take the single lens and the thick skirt, because the eyes must be visible through one large lens. Don't take the yellow pattern.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "mask_02.jpg",
+  "group": "mask",
+  "reason": "Take the simple rounded outline and the full yellow color, because the mask must be easy to see on the hip.",
+  "mark": "no",
+  "rejection": "mask shouldn't be yellow."
+ },
+ {
+  "file": "mask_03.jpg",
+  "group": "mask",
+  "reason": "Take the yellow and dark rubber parts and the wide strap, because all gear has these two colors; use one lens and not two.",
+  "mark": "no",
+  "rejection": "duplication."
+ },
+ {
+  "file": "mask_04.jpg",
+  "group": "mask",
+  "reason": "Take the eyes that are visible through the tinted lens, because swim-loop and float-loop show the eyes behind the lens.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "device_01.jpg",
+  "group": "device",
+  "reason": "Take the thick rubber corners around the screen, because the device is rubber gear for the sea.",
+  "mark": "no",
+  "rejection": "too clunky."
+ },
+ {
+  "file": "device_02.jpg",
+  "group": "device",
+  "reason": "Take the rounded shape with a yellow and a dark part, because it fits one hand and agrees with the mask and the fins.",
+  "mark": "no",
+  "rejection": "too simple shape."
+ },
+ {
+  "file": "device_03.jpg",
+  "group": "device",
+  "reason": "Take the small size with one screen and few buttons, because the device must fit in the open pouch.",
+  "mark": "no",
+  "rejection": "too small."
+ },
+ {
+  "file": "fins_01.webp",
+  "group": "fins",
+  "reason": "Take the short blade and the closed foot pocket, because the fins are only 0.55 m long and go on bare feet.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "fins_02.jpg",
+  "group": "fins",
+  "reason": "Take the large yellow areas with a dark edge, because two clear colors are easy to read from 4 m; do not take the text.",
+  "mark": "no",
+  "rejection": "not a good pattern."
+ },
+ {
+  "file": "fins_03.jpg",
+  "group": "fins",
+  "reason": "Take the thick side rails and the dark foot pocket, because they show how the blade joins the pocket; do not take the text.",
+  "mark": "no",
+  "rejection": "duplicate."
+ },
+ {
+  "file": "fins_04.jpg",
+  "group": "fins",
+  "reason": "Take the simple yellow blade with dark ribs, because the ribs give depth without small detail.",
+  "mark": "no",
+  "rejection": "bad example."
+ },
+ {
+  "file": "fins_back_01.webp",
+  "group": "fins_back",
+  "reason": "Take the two straps across the vertical fins, because two loops hold the fins on the back; turn the fins so that the blades point up.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "fins_back_02.jpg",
+  "group": "fins_back",
+  "reason": "Take the two vertical fins side by side, because they show the width of the pair on the back; turn the fins so that the blades point up.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "fins_back_03.jpg",
+  "group": "fins_back",
+  "reason": "Take the height of the fins behind the head and the shoulders, because the hair and the scarf must not touch them; do not take the bag.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "fins_back_04.jpg",
+  "group": "fins_back",
+  "reason": "Take the wide shape at the shoulders and the narrow shape near the hips, because blades that point up give this outline; do not take the bag.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "neoprene_01.jpg",
+  "group": "neoprene",
+  "reason": "Take the matte blue-green surface with the dark seam, because the suit has thick panels and no shine. Adjust the colours to our agreed-upon colours.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "neoprene_02.jpg",
+  "group": "neoprene",
+  "reason": "Take the raised edges next to the seam, because they show the thickness of the panels; paint no grain.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "neoprene_03.jpg",
+  "group": "neoprene",
+  "reason": "Take the visible thick edge of the cut sheet, because the panels must look thick at the neck, the wrists, and the ankles; use deep teal.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "neoprene_04.jpg",
+  "group": "neoprene",
+  "reason": "Take the wide, soft folds with no shine, because thick neoprene bends in few large folds; use a darker teal.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "painted_01.jpg",
+  "group": "painted",
+  "reason": "Take the two flat tones and the ink lines in the folds, because all surfaces of Nerit use this paint style.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "painted_02.jpg",
+  "group": "painted",
+  "reason": "Take the ink lines that are painted on a 3D head, because the lines must be in the texture and not in a shader; do not take the colors.",
+  "mark": "no",
+  "rejection": "wrong artstyle."
+ },
+ {
+  "file": "painted_03.jpg",
+  "group": "painted",
+  "reason": "Take the hard edge between the light and the shadow on the cream cloth, because the scarf has the same color and two tones; do not take the marks on the face.",
+  "mark": "no",
+  "rejection": "cloth not visible."
+ },
+ {
+  "file": "painted_04.png",
+  "group": "painted",
+  "reason": "Take the shape of the shadows on a bent sleeve, because the suit needs shadows at the elbows and the knees.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "use_01.jpg",
+  "group": "use",
+  "reason": "Take the straight body with the arms near the sides and the long fins, because swim-loop shows Nerit on one breath.",
+  "mark": "no",
+  "rejection": "body isn't straight."
+ },
+ {
+  "file": "use_02.jpg",
+  "group": "use",
+  "reason": "Take the vertical body with loose legs, because float-loop shows a calm body in the water.",
+  "mark": "no",
+  "rejection": "legs not visible."
+ },
+ {
+  "file": "use_03.jpg",
+  "group": "use",
+  "reason": "Take the deep crouch with flat bare feet, because the knees and the hips of the suit bend most in this pose.",
+  "mark": "no",
+  "rejection": "no good pose for crouch."
+ },
+ {
+  "file": "use_04.jpg",
+  "group": "use",
+  "reason": "Take the two hands at the sides of the mask, because put_on_mask needs this grip; do not take the hood or the tank.",
+  "mark": "no",
+  "rejection": "not clear visible."
+ },
+ {
+  "file": "use_05.jpg",
+  "group": "use",
+  "reason": "Take the bare feet and the fins in one hand, because pose_fins shows how a diver holds the pair by the foot pockets.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "file": "never_01.jpg",
+  "group": "never",
+  "reason": "Do not take the wide wraps and the large knots, because the scarf is narrow and has no large knot.",
+  "mark": "no",
+  "rejection": "misleading."
+ },
+ {
+  "file": "never_02.jpg",
+  "group": "never",
+  "reason": "Do not take the thin, straight spikes, because the hair has broad and curved clumps.",
+  "mark": "yes",
+  "rejection": ""
+ },
+ {
+  "group": "hair",
+  "file": "user_hair_01.png",
+  "mark": "yes",
+  "reason": "hair shading, and shape. ",
+  "rejection": ""
+ },
+ {
+  "group": "face",
+  "file": "user_face_01.png",
+  "mark": "yes",
+  "reason": "eye, mouth and nose design.",
+  "rejection": ""
+ },
+ {
+  "group": "fins_back",
+  "file": "user_fins-back_01.png",
+  "mark": "yes",
+  "reason": "fin attachment on back, mask attachment with belt, thigh pouch.",
+  "rejection": ""
+ },
+ {
+  "group": "device",
+  "file": "user_device_01.jpg",
+  "mark": "yes",
+  "reason": "Take asymmetrical, rugged design. Don't take antenna sticking out of device.",
+  "rejection": ""
+ },
+ {
+  "group": "painted",
+  "file": "user_painted_01.png",
+  "mark": "yes",
+  "reason": "folds and shadows on the cape.",
+  "rejection": ""
+ },
+ {
+  "group": "painted",
+  "file": "user_painted_02.png",
+  "mark": "yes",
+  "reason": "light and shadows on the body.",
+  "rejection": ""
+ },
+ {
+  "group": "hands",
+  "file": "user_hands_01.jpg",
+  "mark": "yes",
+  "reason": "bent and movement of hands and fingers. ",
+  "rejection": ""
+ },
+ {
+  "group": "shape",
+  "file": "user_shape_01.png",
+  "mark": "yes",
+  "reason": "take the 13yo boy body, head to body ratio. Don't take cape or clothes.",
+  "rejection": ""
+ }
+]
