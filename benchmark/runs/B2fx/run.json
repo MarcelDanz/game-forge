@@ -1,0 +1,13 @@
+{
+  "suite_commit": "bench-B2fx (28edf35)",
+  "inputs": ["benchmark/inputs/phase-1b", "benchmark/inputs/phase-2", "benchmark/inputs/phase-3"],
+  "template": "none",
+  "models": ["claude-fable-5-2 (blender-artist, from the commit trailers)", "main session and asset-reviewer: not available"],
+  "effort": { "session": "not available", "blender-artist": "xhigh", "other agents": "not available" },
+  "time": "11 h 47 min (2027-01-01 21:00 to 2027-01-02 08:47), with two usage limits (the 5-hour limit, about 37 min, and a Fable limit during the prop export)",
+  "tokens": "2.88 M for the agents (blender-artist 1.59 M, reviewer 1.29 M). The main session is not available",
+  "tool_versions": { "Claude Code": "not available", "Godot": "4.8.stable", "Blender": "5.3.1", "ComfyUI": "not available" },
+  "fix_loops": 4,
+  "attempts": 1,
+  "manual_help": "The user accepted the character although review 5 said changes needed. The three props are done by user acceptance, without a review"
+}
