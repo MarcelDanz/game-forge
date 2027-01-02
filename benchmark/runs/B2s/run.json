@@ -1,0 +1,13 @@
+{
+  "suite_commit": "bench-B2s (28edf35)",
+  "inputs": ["benchmark/inputs/phase-1b", "benchmark/inputs/phase-2", "benchmark/inputs/phase-3"],
+  "template": "none",
+  "models": ["claude-sonnet-5-6 (blender-artist, from the commit trailers)", "main session and asset-reviewer: not available"],
+  "effort": { "session": "not available", "blender-artist": "medium", "other agents": "not available" },
+  "time": "3 h 58 min (2027-01-02 08:49 to 12:47), with no usage limit stop. The part that waited for the user is not available",
+  "tokens": "2.72 M for the agents (blender-artist 1.40 M, reviewer 1.32 M). The main session is not available",
+  "tool_versions": { "Claude Code": "not available", "Godot": "4.8.stable", "Blender": "5.3.1", "ComfyUI": "not available" },
+  "fix_loops": 4,
+  "attempts": 1,
+  "manual_help": "The user accepted the character although review 5 said changes needed. The three props are done by user acceptance, without a review"
+}

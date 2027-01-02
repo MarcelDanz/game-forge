@@ -1,0 +1,5 @@
+{
+  "character silhouette": 4, "character proportions": 4, "character face": 3, "character surface": 4, "character materials": 4,
+  "character deformation": 3, "character motion": 2, "character style": 4, "character concept": 3,
+  "character texel density": "pass", "character mesh": "pass"
+}
